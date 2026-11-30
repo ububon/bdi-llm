@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Umberto Bonollo
+# SPDX-License-Identifier: Apache-2.0
+
+# Build output (scripts/build-skill.sh); bdi-llm.skill is attached to GitHub Releases, not committed
+dist/
+*.skill
+
+# Campaign state belongs to each user's own work, never to this repo
+BDI_STATE*.md
+MD5SUMS
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
