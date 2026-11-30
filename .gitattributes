@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Umberto Bonollo
+# SPDX-License-Identifier: Apache-2.0
+
+# Count Markdown in GitHub's language stats: the protocol and docs are the substance of this repo
+*.md linguist-detectable=true
