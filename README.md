@@ -70,7 +70,7 @@ bdi plan                ← Claude lays out checked steps
 next                    ← approves the plan and runs one step, with evidence; repeat
 ```
 
-**Approving decisions.** In Propose mode (the default), Claude shows a decision card or a plan and waits. Reply `agreed` (or "yes", "go ahead") to accept the recommendation, or `agreed D-02` to pick another option. For a plan, `agreed` approves it without running anything, and `next` approves it and runs the first step. If your reply is unclear, Claude asks rather than guesses. If your choice isn't on the card, Claude says so and lists the options. A card or plan that's waiting lapses at your next macro, and is cancelled if the facts it relies on change.
+**Approving decisions.** In Propose mode (the default), Claude shows a decision card or a plan and waits. Reply `agreed` (or "yes", "go ahead") to accept the recommendation, or `agreed D-02` to pick another option. For a plan, `agreed` approves it without running anything, and `next` approves it and runs the first step. If your reply is unclear, Claude asks rather than guesses. If your choice isn't on the card, Claude says so and lists the options. A card or plan that's waiting lapses at your next macro (a few, such as `bdi status` and `bdi checkpoint`, leave it waiting), and is cancelled if the facts it relies on change.
 
 Type macros at the **start** of a message. `bdi plan`, `bdi-plan` and `/bdi-llm plan` all mean the same thing; `/bdi-llm` is the only slash command, so bdi-llm never clashes with built-in commands such as Claude Code's `/plan` or `/status`.
 
@@ -113,6 +113,7 @@ The protocol is the source of truth. The Claude skill is generated from it, and 
 - Rao, A. S. & Georgeff, M. P. (1991). Modeling Rational Agents within a BDI-Architecture. *Proceedings of the Second International Conference on Principles of Knowledge Representation and Reasoning (KR'91)*.
 - Rao, A. S. & Georgeff, M. P. (1995). BDI Agents: From Theory to Practice. *Proceedings of the First International Conference on Multi-Agent Systems (ICMAS-95)*.
 - Georgeff, M. P. & Bonollo, U. (1983). [Procedural Expert Systems](https://ijcai.org/proceedings/1983/0035.pdf). *Proceedings of the Eighth International Joint Conference on Artificial Intelligence (IJCAI 1983)*.
+- Georgeff, M. P. & Lansky, A. L. (1987). Reactive Reasoning and Planning. *Proceedings of the Sixth National Conference on Artificial Intelligence (AAAI-87)*.
 - Kinny, D. N. & Georgeff, M. P. (1991). Commitment and Effectiveness of Situated Agents. *Proceedings of the Twelfth International Joint Conference on Artificial Intelligence (IJCAI-91)*.
 
 ## About the author

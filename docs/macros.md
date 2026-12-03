@@ -23,6 +23,6 @@ Type a macro at the **start** of a message. `bdi plan`, `bdi-plan` and `/bdi-llm
 | `bdi status` | Read-only summary of the current state, including anything waiting for `agreed` |
 | `bdi mode [names…]` | Switch modes, e.g. `bdi mode batch`; bare `bdi mode` shows the current settings |
 
-**Approving.** "yes", "go ahead" and other clear yeses count as `agreed`. If a reply is unclear, Claude asks one question rather than guessing. A card or plan that's waiting lapses at your next macro, except `bdi status`, `bdi boot`, `bdi perceive`, `bdi verify` and most `bdi mode` changes. It is cancelled if a belief it rests on changes.
+**Approving.** "yes", "go ahead" and other clear yeses count as `agreed`. If a reply is unclear, Claude asks one question rather than guessing. A card or plan that's waiting lapses at your next macro, except `bdi status`, `bdi boot`, `bdi perceive`, `bdi verify`, `bdi checkpoint` and most `bdi mode` changes. It is cancelled if a belief it rests on changes.
 
 **Modes** (defaults in bold): state **File** / Chat / Audit · deliberation **Propose** / Auto / Veto · throttle **Manual** / Batch / Verified. See §3 of the protocol for when to use each. For unattended runs, use Auto.

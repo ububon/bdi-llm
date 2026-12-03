@@ -7,6 +7,42 @@ All notable changes to the BDI-LLM protocol and the `bdi-llm` skill are recorded
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-03
+
+A review of the protocol against Rao & Georgeff's papers. The loop behaves as before, apart from the items marked *(behaviour)*.
+
+### Changed
+
+- **Axiom labels follow Rao & Georgeff's KR'91 paper.** Blind, single-minded and open-minded commitment are AI9a, AI9b and AI9c, and volitional commitment is AI3. New state files carry these labels. A state file written under 0.5.0 still shows the old ones, where `AI3` meant open-minded commitment; edit them to match.
+- **Boot accepts a checkpoint snapshot** *(behaviour)*. If there is no `BDI_STATE.md`, `bdi boot` takes the most recent `BDI_STATE_<name>.md`, says which one, and continues in `BDI_STATE.md`. An archive made by `bdi init` is not a snapshot.
+- **The checkpoint snapshot is the handover** *(behaviour)*. `bdi checkpoint` hands the snapshot back for the next session. There is no separate handover document.
+- **`bdi checkpoint` leaves a pending card or plan pending** *(behaviour)*. It used to lapse the item, which contradicted the rule for unattended runs under Propose.
+- **The chat-only prompt in Appendix A reprints every block each turn** *(behaviour)*, as Chat mode (§3) already said. It used to reprint only the blocks that changed.
+- **Sub-world compatibility** replaces "subset geometry" in the mental-state consistency rule, citing the paper's conditions CI1 and CI2.
+- **The Quality Gates are now a table**, each gate with its check and the sections that enforce it.
+- **The Kinny–Georgeff note** reports the result as the paper does (bold and cautious agents, and reacting to the changes that matter) and treats ratification as a separate question.
+- **Beliefs and knowledge.** Beliefs are fallible, as in Rao & Georgeff's logic. A passed probe is what earns "knowledge".
+
+### Added
+
+- **ID conventions** for beliefs, hypotheses, desires, plan steps, flags and log lines. An ID is never reused *(behaviour)*. The template's empty DESIRES row no longer holds `D-01`, and the checksum belief added at the first checkpoint takes the next free ID.
+- A note on how the `DESIRES` table relates to Rao & Georgeff's GOAL.
+- Definitions of *checkpoint boundary* and *edit gate*.
+- A naming note for running the protocol with an assistant other than Claude.
+- The PRS reference: Georgeff & Lansky, "Reactive Reasoning and Planning" (AAAI-87).
+
+### Fixed
+
+- **The state-file table in §2 renders in full on GitHub.** Three rows were cut off at the first `|` inside a code span.
+- The conventions now say that working files change only through an O-step's Action or a checkpoint's version bump. The earlier wording said that only `bdi checkpoint` and `bdi init` create files.
+- The conventions no longer say that every macro appends a LOG line: `bdi status` and a bare `bdi mode` are read-only, and `bdi run` logs one line per step.
+- Passages in the protocol and `SKILL.md` that restated only one of Ratification rule 6's three triggers now defer to the rule.
+- §5.4 no longer says an intention is dropped only when it is believed impossible. It defers to `bdi reconsider` (§4.7), which also drops one that is beyond the campaign's resource bounds or whose repair would break an invariant.
+- Smaller wordings: `next` gates every step, not "everything"; the undefined "active stream locks" is replaced; a mode's short code is no longer called a "legacy code"; §8.2 names the snapshot that `bdi checkpoint` hands back; and "toward" is now "towards".
+- `README.md`, `claude/README.md` and `docs/macros.md` now match the protocol on which macros leave a pending item waiting and on the file a checkpoint hands back.
+- Teaching interludes are no longer described as gated by `next`, which always means `bdi step`.
+- Removed two references to numbered failure modes that the document never listed.
+
 ## [0.5.0] - 2026-11-30
 
 First public release.
@@ -33,4 +69,5 @@ First public release.
 - **Deployment guide** for Claude Code, Git/GitHub and VS Code, plus a boot-kit for moving between sessions, a recovery drill, a Chat-mode prompt for any LLM (Appendix A) and a ten-turn worked example (Appendix B).
 - **The `bdi-llm` skill** (`claude/skills/bdi-llm/`, released as `bdi-llm.skill`). It is compiled from the protocol and carries the full rulebook and the state template. In Claude Code it gives the single slash command `/bdi-llm`.
 
+[0.6.0]: https://github.com/ububon/bdi-llm/releases/tag/v0.6.0
 [0.5.0]: https://github.com/ububon/bdi-llm/releases/tag/v0.5.0

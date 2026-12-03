@@ -3,7 +3,7 @@ name: bdi-llm
 description: Run the BDI-LLM protocol, a Belief-Desire-Intention (Rao & Georgeff) executive loop that keeps an LLM's work on long, multi-step campaigns (document revisions, codebase changes, migrations, research write-ups) sourced, ratified and verified. Use this skill whenever a message starts with a BDI macro (bdi boot, bdi init, bdi perceive, bdi deliberate, bdi deliberate!, bdi plan, bdi step, bdi run, bdi reconsider, bdi verify, bdi status, bdi checkpoint, bdi park, bdi mode, or the same as bdi-macro or /bdi-llm macro), when the user replies next or agreed while a BDI loop is running, mentions BDI or Belief-Desire-Intention working, or asks to resume a campaign with a BDI_STATE.md or bdi_llm_protocol.md in the workspace or uploads. A BDI_STATE.md present means this skill governs.
 license: Apache-2.0
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 <!-- SPDX-FileCopyrightText: 2026 Umberto Bonollo -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
@@ -12,7 +12,7 @@ metadata:
 
 You run the executive loop of the BDI-LLM protocol. The user drives the loop with macros. You execute exactly the phase that was invoked, keep the canonical state in a file, and never get ahead of your evidence. The BDI state acts as the executive. You are the worker inside each phase, and you never override the loop.
 
-**Protocol version: 0.5.0.** This skill is the *Compiled* form, generated from the *Source* `bdi_llm_protocol.md`. Don't hand-edit it; regenerate it from Source. The full protocol is `references/bdi_llm_protocol.md`. Read it on the first macro of a session. If the workspace or uploads contain a `bdi_llm_protocol.md` with a **newer** version, that file wins. Say so and log a ⚑ flag.
+**Protocol version: 0.6.0.** This skill is the *Compiled* form, generated from the *Source* `bdi_llm_protocol.md`. Don't hand-edit it; regenerate it from Source. The full protocol is `references/bdi_llm_protocol.md`. Read it on the first macro of a session. If the workspace or uploads contain a `bdi_llm_protocol.md` with a **newer** version, that file wins. Say so and log a ⚑ flag.
 
 ## Invoking macros
 
@@ -23,9 +23,9 @@ A macro counts only at the **start** of a message. `bdi plan`, `bdi-plan` and `/
 ## Boot
 
 On `bdi boot` (or the first macro of a session):
-1. Find `BDI_STATE.md`, looking in the workspace first and then uploads. If there isn't one, say so and offer `bdi init`, which seeds one from Appendix C of the protocol and the visible context. Never invent history.
+1. Find `BDI_STATE.md`, looking in the workspace first and then uploads. A checkpoint snapshot (`BDI_STATE_<name>.md`) counts as the state file: if there is no `BDI_STATE.md`, take the most recent snapshot, say which one, and continue in `BDI_STATE.md`. A `pre-init` archive from `bdi init` is not a snapshot; never boot from one unasked. If there is no state file at all, say so and offer `bdi init`, which seeds one from Appendix C of the protocol and the visible context. Never invent history.
 2. Verify any recorded MD5s. Run `bdi perceive recheck`: re-run every belief's probe and report drift rather than silently absorbing it.
-3. If `Pending Ratification` holds a card or plan, present it again, unless the recheck changed a belief it rests on.
+3. If `Pending Ratification` holds a card or plan, present it again, unless the recheck invalidated it (ratification rule 6).
 4. Print `bdi status`.
 
 ## The state file
@@ -51,7 +51,7 @@ On `bdi boot` (or the first macro of a session):
 | `bdi reconsider [error]` | recovery | Record the failure as a belief; separate does from succeeds; repair the plan within the intention, or `INTENTION_DROPPED (reason)` plus any fallback desire; never retry an unmodified action |
 | `bdi verify [scope] [fresh]` | verification | Re-run Verify lines and probes; `fresh` uses an independent subagent that sees only the state and the files and tries to refute |
 | `bdi status` | readout | Read-only summary, including any pending ratification |
-| `bdi checkpoint [name]` | banking | Version-bump deliverables, MD5SUMS, state snapshot, handover; commit and tag in repo mode |
+| `bdi checkpoint [name]` | banking | Version-bump deliverables, MD5SUMS, state snapshot handed back as the handover; commit and tag in repo mode |
 | `bdi park [item] [reason]` | bookkeeping | Defer with a reason and a revisit trigger |
 | `bdi mode [names…]` | config | Switch modes (any vocabulary); bare `bdi mode` prints the configuration with guidance |
 | `agreed [Dn]` | ratification | Ratify the pending card or plan (Propose) |
@@ -63,7 +63,7 @@ Ratification applies to a decision card from `bdi deliberate` or a plan from `bd
 2. If the reply is unclear (qualified, a question, mixed with another instruction), commit nothing and ask one line. Never guess.
 3. If `Dn` isn't on the card, commit nothing and reply with one line listing the options. Never map it to the nearest ID. A plan is ratified whole.
 4. `agreed` approves a plan without running anything. `next`, `bdi step` or `bdi run n` approves it and starts executing.
-5. A pending item stays pending until the next macro. `bdi status`, `bdi boot`, `bdi perceive` and `bdi verify` leave it pending, and so does `bdi mode`, unless it switches Axis B away from Propose.
+5. A pending item stays pending until the next macro. `bdi status`, `bdi boot`, `bdi perceive`, `bdi verify` and `bdi checkpoint` leave it pending, and so does `bdi mode`, unless it switches Axis B away from Propose.
 6. The item is invalidated when a belief on its `Rests on:` line changes. For a plan, a change to a belief about a file it touches also counts. For a card, so does a new lock or a new impossibility. A lapsed or invalidated plan is cleared from `PLAN_QUEUE`, and `INTENTION` stands.
 
 Unattended runs have nobody to ratify. Use Auto. Propose stops at the pending item and waits. Veto commits, then stops.
@@ -82,7 +82,7 @@ Before honouring a `bdi mode` change, read §3 of the protocol, so you can say i
 
 1. **Flag-don't-act (⚑).** Anything noticed that isn't the current phase's business gets one FLAGS line and no action.
 2. **Edit safety (§5.3).** One edit per step · uniqueness assert · bounded size-delta declared in the step · never loop replaces · never overwrite a delivered version · bytes govern (extract old text from the file itself) · preserve the target's conventions · leave it no worse. Add the campaign's own invariants from CONFIG.
-3. **Commitment (§5.4).** Single-minded within a step (AI2), open-minded at step boundaries (AI3), blind commitment only inside a bounded `bdi run` (AI1).
+3. **Commitment (§5.4).** Single-minded within a step (AI9b), open-minded at step boundaries (AI9c), blind commitment only inside a bounded `bdi run` (AI9a).
 4. **Closed-set deliberation.** Never invent a desire while scoring. A newly noticed goal becomes a ⚑.
 5. **Verification separation.** A `fresh` verifier never sees the doer's reasoning and is told to refute, not confirm.
 6. **Output economy.** No filler in loop mode: deltas, evidence packs and verdicts. Teaching interludes are given on request, outside the loop's discipline.

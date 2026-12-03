@@ -38,4 +38,4 @@ next                    ← approves the plan and runs one step, with evidence; 
 
 In Propose mode (the default), `agreed`, "yes" or "go ahead" accepts the recommendation, and `agreed D-02` picks another option on the card. If your reply is unclear, Claude asks rather than guesses.
 
-Keep the `BDI_STATE.md` that each `bdi checkpoint` hands back: it is the memory you bring to your next session.
+Keep the state snapshot (`BDI_STATE_<name>.md`) that each `bdi checkpoint` hands back: it is the memory you bring to your next session.
