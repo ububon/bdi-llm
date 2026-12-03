@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
 # BDI-LLM Protocol
-`bdi_llm_protocol.md` · Version 0.6.0 · 2026-12-03 · Australian English
+`bdi_llm_protocol.md` · Version 0.6.0 · 2026-12-04 · Australian English
 
 **What this is.** A working protocol that puts a Belief–Desire–Intention (BDI) executive in charge of a large language model. The BDI architecture of Rao & Georgeff (KR'91; ICMAS-95) and its PRS execution model decide *what* to pursue, *when* to commit, and *when* to reconsider; the LLM does the drafting, reading and reasoning inside each phase. Upload this one file to a chat, or install it as the `bdi-llm` Claude skill, and drive the loop with the macros in §4.
 

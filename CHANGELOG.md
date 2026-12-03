@@ -7,7 +7,7 @@ All notable changes to the BDI-LLM protocol and the `bdi-llm` skill are recorded
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.6.0] - 2026-12-03
+## [0.6.0] - 2026-12-04
 
 A review of the protocol against Rao & Georgeff's papers. The loop behaves as before, apart from the items marked *(behaviour)*.
 
