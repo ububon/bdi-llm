@@ -9,6 +9,29 @@ bdi-llm BA, the Copilot variant in `copilot/bdi_llm_ba/`, has its own version nu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [bdi-llm BA 0.1.0] - Unreleased
+
+First release of bdi-llm BA, a variant of the protocol for business-requirements work in Microsoft 365 Copilot. It follows protocol 0.6.1.
+
+### Added
+
+- **bdi-llm BA**, in `copilot/bdi_llm_ba/`. One generated file, `bdi_llm_ba.md`, is uploaded to a Copilot chat and started with `bdi boot`. It is built from seven source files in the same folder.
+- **An engine adapted from Appendix A of the protocol** (`Core/BDI_Engine.md`), for an assistant with no file system. It keeps one committed intention, a closed list of desires, ratification with `agreed`, plan steps made of Action, Verify and Bank, and flags for anything off-task. After a command that changes the state, only the sections that changed are reprinted; `bdi checkpoint` prints the whole state.
+- **Rules for business analysis** (`Core/BDI_Core.md`):
+  - A belief lifecycle from Proposed to Retired.
+  - Six grounding levels, G1 to G6, for how far a source can be trusted.
+  - Three verification levels, V1 to V3. The assistant cannot verify on its own say-so.
+  - Confidence bands (High, Medium, Low) read off grounding and verification, never a percentage.
+- **Typed, risk-rated plan steps**: reasoning, retrieval, tool and artefact steps, each rated Low, Medium or High. An unrated step counts as High. High risk steps always need approval.
+- **Three modes**: Manual, Assisted and Auto. What the assistant may reach is a separate Tools setting.
+- **A plan at risk.** When a belief an approved plan rests on is challenged, the plan is kept and held, and `bdi reconsider` repairs it, as in protocol 0.6.1.
+- **Packs**: a requirements-analysis domain pack with ten quality checks, a Business Requirements artefact pack (high-level requirements, user stories, business rules, acceptance criteria and dependencies), and a review pack.
+- **Its own state file**, `BDI_State_BA.md`, with a blank template. The name and layout differ from the protocol's `BDI_STATE.md`.
+- **Commands**: `bdi boot`, `bdi perceive`, `bdi deliberate`, `agreed`, `bdi plan`, `next`, `bdi review`, `bdi reconsider`, `bdi park`, `bdi status`, `bdi checkpoint`, `bdi export`, `bdi style` and `bdi mode`.
+- `scripts/build-ba-kit.sh`, which builds the upload file and checks that every source file carries the same kit version and protocol basis.
+- **A smoke test**, `copilot/bdi_llm_ba/SmokeTest.md`: one prompt that walks an assistant through a scripted session, a step per `next`, and reports PASS or FAIL for each step.
+- A guide for the kit, `copilot/bdi_llm_ba/README.md`, and pointers to it from `README.md` and `docs/macros.md`.
+
 ## [0.6.1] - 2026-12-04
 
 Chat mode prints less, an approved plan is put at risk where it used to be dropped, and the handling of a plan under Auto and Veto is spelled out. File and Audit modes print as before.
