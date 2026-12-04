@@ -9,7 +9,7 @@ bdi-llm BA, the Copilot variant in `copilot/bdi_llm_ba/`, has its own version nu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [bdi-llm BA 0.1.0] - Unreleased
+## [bdi-llm BA 0.1.0] - 2026-12-04
 
 First release of bdi-llm BA, a variant of the protocol for business-requirements work in Microsoft 365 Copilot. It follows protocol 0.6.1.
 
