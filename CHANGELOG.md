@@ -5,7 +5,24 @@
 
 All notable changes to the BDI-LLM protocol and the `bdi-llm` skill are recorded here. The protocol (`bdi_llm_protocol.md`) is the Source; the skill is compiled from it and always carries the same version number.
 
+bdi-llm BA, the Copilot variant in `copilot/bdi_llm_ba/`, has its own version number. Its entries are headed with its name and say which protocol version it follows.
+
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.6.1] - 2026-12-04
+
+Chat mode prints less, an approved plan is put at risk where it used to be dropped, and the handling of a plan under Auto and Veto is spelled out. File and Audit modes print as before.
+
+### Changed
+
+- **Chat mode reprints only the blocks that changed** *(behaviour)*, each in full. A block that is not reprinted is unchanged. This reverses the 0.6.0 change that made Appendix A reprint every block each turn: in a chat with no file system, replies grew with the state and soon became too long to use.
+- **`bdi checkpoint` in Chat mode reprints every block** *(behaviour)*, word for word from its latest print. That print is the snapshot to save. Appendix A gains `bdi checkpoint [name]`, and a pending card or plan stays open across it.
+- **An approved plan is put at risk, never dropped, when a belief it rests on changes** *(behaviour)*. Claude reports `PLAN AT RISK`, holds the queue, and `bdi reconsider` repairs the plan within the standing intention. Until now the protocol covered pending plans only, and assistants disagreed about approved ones. Appendix A carries the same rule.
+- **A plan under Auto or Veto is queued without ratification** *(clarification)*. Under Veto it is announced with the veto window open: no step runs until your next message, and an objection returns it to `bdi plan`. Section 4 and Appendix A now say so.
+- **Appendix A can resume from a snapshot.** Paste the prompt, then the saved snapshot, and the assistant loads it word for word.
+- **`bdi status` in Chat mode** shows the number of state-changing turns since the last full print, because between two full prints no single reply holds the whole state.
+- **Section 3** describes Chat mode's new cost: no persistence, and the state spread over many replies between checkpoints.
+- **The `bdi-llm` skill** is regenerated from the protocol at 0.6.1.
 
 ## [0.6.0] - 2026-12-04
 
@@ -69,5 +86,6 @@ First public release.
 - **Deployment guide** for Claude Code, Git/GitHub and VS Code, plus a boot-kit for moving between sessions, a recovery drill, a Chat-mode prompt for any LLM (Appendix A) and a ten-turn worked example (Appendix B).
 - **The `bdi-llm` skill** (`claude/skills/bdi-llm/`, released as `bdi-llm.skill`). It is compiled from the protocol and carries the full rulebook and the state template. In Claude Code it gives the single slash command `/bdi-llm`.
 
+[0.6.1]: https://github.com/ububon/bdi-llm/releases/tag/v0.6.1
 [0.6.0]: https://github.com/ububon/bdi-llm/releases/tag/v0.6.0
 [0.5.0]: https://github.com/ububon/bdi-llm/releases/tag/v0.5.0

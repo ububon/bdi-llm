@@ -2,11 +2,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
 # BDI-LLM Protocol
-`bdi_llm_protocol.md` · Version 0.6.0 · 2026-12-04 · Australian English
+`bdi_llm_protocol.md` · Version 0.6.1 · 2026-12-04 · Australian English
 
 **What this is.** A working protocol that puts a Belief–Desire–Intention (BDI) executive in charge of a large language model. The BDI architecture of Rao & Georgeff (KR'91; ICMAS-95) and its PRS execution model decide *what* to pursue, *when* to commit, and *when* to reconsider; the LLM does the drafting, reading and reasoning inside each phase. Upload this one file to a chat, or install it as the `bdi-llm` Claude skill, and drive the loop with the macros in §4.
 
-**Version history.** This is v0.6.0; v0.5.0 was the first public release. See `CHANGELOG.md` in the repository for details.
+**Version history.** This is v0.6.1; v0.5.0 was the first public release. See `CHANGELOG.md` in the repository for details.
 
 **Lineage.** Rao & Georgeff's BDI architecture (KR'91, ICMAS-95) and the Procedural Reasoning System (PRS; Georgeff & Lansky, AAAI-87) execution model, by way of an earlier chat-only macro set. This document adapts the same cognitive loop for an agent with tools, a persistent filesystem, subagents and a task list. The chat-only form survives here as Chat mode (§3) and the portable prompt (Appendix A). References are at the end.
 
@@ -37,7 +37,7 @@ CONFIG: state=File · deliberate=Propose · throttle=Manual     (codes a1·b1·c
 
 ## 1. Why this design — five moves beyond a chat-only BDI prompt
 
-1. **State moved off the transcript, onto disk (Axis A).** A chat-only BDI prompt reprints the full state every turn. That burns tokens, and the state dies the moment the conversation is compacted or a new session starts. Here the canonical state is one file, `BDI_STATE.md`; replies carry only *deltas*. This follows the core practice for long-running agents: the environment, not the transcript, is the memory. A convenient corollary: the state file *is* the live handover document, so a manual end-of-session handover becomes a `bdi checkpoint` snapshot.
+1. **State moved off the transcript, onto disk (Axis A).** A chat-only BDI prompt keeps its state in the transcript. Reprinting all of it every turn burns tokens, printing only what changed scatters it, and either way the state dies the moment the conversation is compacted or a new session starts. Here the canonical state is one file, `BDI_STATE.md`; replies carry only *deltas*. This follows the core practice for long-running agents: the environment, not the transcript, is the memory. A convenient corollary: the state file *is* the live handover document, so a manual end-of-session handover becomes a `bdi checkpoint` snapshot.
 
 2. **Perception became active, and beliefs carry probes (§5.1).** `bdi perceive` doesn't just accept pasted text; given a target (file, line range, zip, URL) Claude goes and reads it with tools. Every belief records a **source** and, wherever possible, a **probe**: a re-runnable command whose output re-establishes the belief. Rao & Georgeff's beliefs are fallible (their logic of belief is KD45, so an agent can believe something false). The probe is what closes that gap here: a belief whose probe has just passed is treated as *knowledge*, because it was true of the workspace when checked; anything unsourced is quarantined in HYPOTHESES. This is the single strongest anti-hallucination device in the protocol.
 
@@ -108,15 +108,15 @@ Canonical `BDI_STATE.md` in the workspace; every reply shows only the delta bloc
 *Cost:* you must glance at the file (or say `bdi status`) to see the whole state; the transcript alone under-states it.
 
 **Chat — chat blocks only** · aliases: `a2`, `whiteboard`
-Full `<BELIEFS>` `<DESIRES>` `<INTENTION>` `<PLAN_QUEUE>` blocks reprinted every turn; no file.
-*Use when:* running the loop **without** a filesystem: a plain chat, a phone, another assistant (Appendix A is the paste-in for exactly this); one-sitting exercises; teaching demos where watching the whole state evolve *is* the point.
-*Avoid when:* the campaign is long: token cost grows with state size, and compaction erases everything.
-*Cost:* highest token cost per turn; zero persistence.
+The state lives in `<BELIEFS>` `<DESIRES>` `<INTENTION>` `<PLAN_QUEUE>` blocks in the transcript; no file. Each reply reprints in full only the blocks that changed. `bdi checkpoint`, or a request for the full state, reprints every block word for word from its latest print, and that print is the snapshot to save. A new chat resumes from it: paste Appendix A, then the snapshot.
+*Use when:* running the loop **without** a filesystem: a plain chat, a phone, another assistant (Appendix A is the paste-in for exactly this); one-sitting exercises; teaching demos (ask for the full state whenever you want to see it whole).
+*Avoid when:* the campaign is long: the state ends up spread over many replies, and compaction erases everything.
+*Cost:* zero persistence, and between two full prints no single reply holds the whole state. Take a `bdi checkpoint` before a long chat is closed or compacted; `bdi status` counts the state-changing turns since the last full print.
 
 **Audit — file + full reprint** · aliases: `a3`, `hansard`
 Both: canonical file on disk *and* full state blocks in every reply, so the transcript itself becomes a verbatim official record.
 *Use when:* the transcript must carry the audit trail (a session exported as evidence of process, such as the hour a release is cut); debugging the loop itself when state drift is suspected (a transcript-vs-file diff localises the bug).
-*Avoid when:* routine work: it is Chat's cost on top of File's.
+*Avoid when:* routine work: it reprints the whole state in every reply, on top of File's writes.
 *Cost:* maximum tokens; reserve for short windows.
 
 ### Axis B — how deliberation commits
@@ -173,7 +173,7 @@ Adds subagent verification: a fresh-context agent re-checks banked work against 
 
 **How to invoke a macro.** Type `bdi <macro>` (and `bdi boot` to start a session) at the **start** of a message, for example `bdi plan` or `bdi deliberate!`. Three forms are equivalent: `bdi plan`, `bdi-plan`, and `/bdi-llm plan` (the skill's own slash command, where the `bdi-llm` skill is installed). Case doesn't matter. A macro name anywhere else in a message is ordinary text, not a command. Two short words need no prefix: `next` (alias for `bdi step`) and `agreed` (ratifies whatever is pending: a decision card or a plan; see **Ratification** below). Macros deliberately avoid bare slash commands such as `/plan` or `/status`, because hosts such as Claude Code already use those names for their own built-in commands.
 
-**Ratification (`agreed`).** Under Propose (Axis B), two things wait for your ratification: a **decision card** from `bdi deliberate`, and a **plan** from `bdi plan`. At most one item is pending at a time. It is recorded under `Pending Ratification` in `INTENTION` and shown by `bdi status`. Under Auto nothing is ever pending; under Veto the commitment is already made and only the veto window is open (§3).
+**Ratification (`agreed`).** Under Propose (Axis B), two things wait for your ratification: a **decision card** from `bdi deliberate`, and a **plan** from `bdi plan`. At most one item is pending at a time. It is recorded under `Pending Ratification` in `INTENTION` and shown by `bdi status`. Under Auto nothing is ever pending; under Veto the commitment is already made and only the veto window is open (§3). A plan follows the same axis: under Auto `bdi plan` queues it without ratification, and under Veto it is queued and announced with the veto window open, so no step runs until your next message and an objection returns it to `bdi plan`.
 1. **What ratifies.** `agreed` at the start of a reply ratifies the pending item. So does a clear synonym: a reply that is an unqualified yes, such as "yes", "ok", "approved", "go ahead", "do it" or "sounds good". On a card, `agreed Dn`, or a clear equivalent such as "go with D-03", commits listed option `Dn` instead of the recommendation. When a synonym ratifies, the LOG line quotes the reply word for word, so the minute shows exactly what was said.
 2. **Unclear means re-ask, never guess.** If a reply might be assent but isn't clearly so, Claude commits nothing and asks one line, for example: *Commit D-01 as recommended? Reply `agreed`, `agreed D-0n`, or no.* A reply isn't clear when it is qualified ("yes, but…", "ok if…"), mixed with a question, joined to another instruction, or names something that isn't a listed option. The item stays pending while Claude asks. Any reply that is neither a ratification nor a possible one commits nothing and leaves `INTENTION` unchanged.
 3. **Only listed options.** On a card, `agreed Dn` commits `Dn` only if `Dn` is one of the card's listed options. If it isn't, Claude commits nothing, replies with one line that names the card's options and says why `Dn` is absent, and leaves the card pending. That covers an unknown ID, a desire already `[✓]` or `[→]`, a parked one, and one the card filtered out (locked, or believed impossible). For example: *D-07 isn't on this card (parked 2026-11-28). Options: D-01, D-02, D-03.* Claude never maps an unknown ID to the nearest listed one. To pursue an unlisted desire, reopen or unpark it, then run `bdi deliberate` again. A plan is ratified whole, so `agreed` with an argument on a pending plan gets the same one-line correction. To change a plan, say what to change and run `bdi plan` again.
@@ -184,12 +184,13 @@ Adds subagent verification: a fresh-context agent re-checks banked work against 
    - for a card, any new belief or `[BLOCKER]` hypothesis that would trip the §4.2 lock check, or that makes a listed option believed impossible.
 
    Claude reports `PENDING INVALIDATED: <card | plan> (Bn: what changed)`, clears `Pending Ratification`, and points you to `bdi deliberate` or `bdi plan`. Any other belief change leaves it pending. A plan that lapses (rule 5) or is invalidated is cleared from `PLAN_QUEUE`. `INTENTION` stands; re-run `bdi plan`.
+7. **After approval, a changed belief puts the plan at risk; it never drops it.** Rule 6 is about pending items. Once a plan is approved, a change or retirement of a belief on its `Rests on:` line, or a new belief about a file in its blast radius, leaves `PLAN_QUEUE` and `INTENTION` standing. Claude reports `PLAN AT RISK: Pn, … (Bn: what changed)`, naming the unrun steps that rely on the changed belief, and holds the queue: `bdi step` and `bdi run` run nothing until `bdi reconsider` has repaired the plan within the standing intention (§4.7). Completed steps stand; where their output used the old belief, Claude raises a ⚑ so the repair can include the rework. If no unrun step relies on the changed belief, Claude says so and the queue is not held.
 
-Conventions: `[x]` is an optional argument. Under File mode, outputs show delta blocks only; under Chat/Audit, full state blocks. Every macro appends one LOG line (`bdi run`, one per step), except the read-only readouts, `bdi status` and a bare `bdi mode`, which append none. Working files change in only two ways: through an O-step's Action, and through the version bump `bdi checkpoint` gives touched deliverables (§4.10). Beyond those and the state file itself, only `bdi checkpoint` (snapshots, `MD5SUMS`) and `bdi init` (a new state file, and an archive of any old one) create files; no macro ever overwrites a delivered file.
+Conventions: `[x]` is an optional argument. Under File and Chat modes, outputs show only the blocks that changed (File: the delta; Chat: each changed block in full); under Audit, full state blocks. Every macro appends one LOG line (`bdi run`, one per step), except the read-only readouts, `bdi status` and a bare `bdi mode`, which append none. Working files change in only two ways: through an O-step's Action, and through the version bump `bdi checkpoint` gives touched deliverables (§4.10). Beyond those and the state file itself, only `bdi checkpoint` (snapshots, `MD5SUMS`) and `bdi init` (a new state file, and an archive of any old one) create files; no macro ever overwrites a delivered file.
 
 ### 4.1 `bdi perceive [target | text | recheck [scope]]`
 **Behaviour.** Active perception. `target` may be a path, `path:lines`, a zip, a URL, or pasted text; Claude reads it with tools. Diffs findings against BELIEFS; resolves contradictions in favour of fresh evidence (the old belief is retired to LOG, not silently rewritten). New beliefs arrive with source + probe or go to HYPOTHESES. `recheck` re-runs probes (all, or the scoped subset) and reports drift: the staleness sweep used at boot.
-**Output.** `<BELIEFS Δ>` (added / changed / retired), any new ⚑, and, if fresh evidence undermines the current intention, an explicit `INTENTION at risk:` line (Propose) or `INTENTION → None` with reason (Auto/Veto).
+**Output.** `<BELIEFS Δ>` (added / changed / retired), any new ⚑, and, if fresh evidence undermines the current intention, an explicit `INTENTION at risk:` line (Propose) or `INTENTION → None` with reason (Auto/Veto). If the change touches an approved plan, a `PLAN AT RISK:` line (§4, Ratification, rule 7).
 
 ### 4.2 `bdi deliberate [new desires]`
 **Behaviour.** Registers any user-supplied `[new desires]` first (marked `[ ]`). Before scoring, checks `BELIEFS` and `HYPOTHESES` for hard environment locks or blocking preconditions (for example a broken build, an unverified checksum, an active blocker hypothesis); if present, deliberation short-circuits to resolving the lock. (A standing lock is said to hold the *edit gate*: until it is resolved, resolving it is the only work that may be committed.) Otherwise, filters `DESIRES` strictly to unmet (`[ ]`) items that satisfy the **mental-state consistency gate** ($\text{BELIEVE}(\text{optional}(D_n))$, i.e. `BELIEFS` does not entail $\neg D_n$) and scores them against `BELIEFS` on feasibility, utility, urgency and dependency. Any $D_n$ believed impossible ($\text{BELIEVE}(\neg D_n)$) is flagged for `bdi park` rather than scored. **Closed-set guardrail:** Claude may only propose or commit to an existing ID (`Dn`) from the unmet `DESIRES` table; it may never invent or synthesise a new desire during scoring (any newly noticed goal is logged as a ⚑ flag instead). Drops none: losers stay in `DESIRES` or are `bdi park`ed with reasons.
@@ -212,25 +213,27 @@ As `bdi deliberate`, but auto-commits this once regardless of mode (still bound 
 **Behaviour.** Pops exactly one step; executes it; assembles the **evidence pack** (diff excerpt, probe/Verify output, build or test status where relevant, byte-delta against the declared bound); updates the state file + LOG; **stops**. A completed step leaves `PLAN_QUEUE`; its record lives in LOG.
 **Goal completion.** When the final `Pn` for the committed `INTENTION` passes its `Verify`, `bdi step` (or `bdi checkpoint` if banking is required) marks the parent desire `Dn` as `[✓]` in `DESIRES` and resets `INTENTION → None`, clearing its Parent Desire, Ratified By and Since lines (the LOG keeps the record).
 **Failure.** A failed Verify auto-invokes `bdi reconsider` semantics: report, don't spiral; the failed step returns to the queue head marked `✗`.
+**Held queue.** While a plan is at risk (§4, Ratification, rule 7), `bdi step` runs nothing and points to `bdi reconsider`.
 
 ### 4.6 `bdi run n`  *(Batch mode and above)*
-**Behaviour.** Up to `n` consecutive `bdi step`s. Between every step in the batch, a mini belief-revision (BRF) pass updates `BELIEFS` with the step's post-Verify state (for example updated line numbers, counts or hashes) before step $k+1$ executes. Halts early on: failed Verify · new ⚑ · invariant breach · checkpoint boundary · empty queue.
+**Behaviour.** Up to `n` consecutive `bdi step`s. Between every step in the batch, a mini belief-revision (BRF) pass updates `BELIEFS` with the step's post-Verify state (for example updated line numbers, counts or hashes) before step $k+1$ executes. Halts early on: failed Verify · new ⚑ · invariant breach · checkpoint boundary · empty queue · plan at risk (§4, Ratification, rule 7).
 **Output.** Consolidated evidence pack; per-step LOG lines as if stepped manually.
 
 ### 4.7 `bdi reconsider [error | "stuck"]`
 **Behaviour.** Ingests the failure as a belief (with the error as its source).
 **Action–result separation guardrail:** distinguishes a failure of volitional execution ($\text{does}(\text{Action})$ blocked, e.g. an `old_str` uniqueness mismatch) from an environmental achievement failure ($\text{succeeds}(\text{Verify})$ failed after `Action` ran). Neither invalidates the standing `INTENTION` unless `BELIEFS` now entails $\neg\text{Intention}$; instead, Claude attempts plan repair *within* the standing intention first ($AI_{9b}$ single-minded persistence), for example by switching to an alternative disjunctive branch, and never retries a failed action unmodified.
 If `BELIEFS` shows the standing intention is now impossible ($\text{BELIEVE}(\neg\text{Intention})$) or beyond the campaign's resource bounds, or if repair would violate an invariant: `INTENTION_DROPPED (reason)`, queue cleared, and, where a partial or degraded deliverable is still achievable, `bdi reconsider` proposes a **fallback desire** (logged to `DESIRES` as `[ ]` or to `PARKED`) before returning control to deliberation with the updated beliefs.
+**Plan at risk.** `bdi reconsider` is also the repair for a plan at risk (§4, Ratification, rule 7): it amends or replaces the unrun steps that relied on the changed belief, adds rework for completed steps where a ⚑ calls for it, keeps the intention, shows the repaired queue and releases the hold. Under Propose the repaired plan is pending ratification like any plan.
 **Recovery drill:** §9.
 
 ### 4.8 `bdi verify [Pn | intention | all] [fresh]`
 **Behaviour.** Re-runs the Verify lines and probes for the scope. With `fresh` (Verified mode): spawns an independent subagent (contract in §5.7) and relays its PASS/FAIL verdicts. Discrepancies become ⚑ flags or belief corrections; a `fresh` FAIL freezes the queue until resolved.
 
 ### 4.9 `bdi status`
-**Behaviour.** Read-only. Compact readout: intention · pending ratification (card or plan, with its `Rests on:` beliefs) · next step · queue depth · belief census (✓/○/?) · desire census (`[ ]`/`[→]`/`[✓]`) · open flags · last checkpoint · staleness warnings. Never mutates state.
+**Behaviour.** Read-only. Compact readout: intention · pending ratification (card or plan, with its `Rests on:` beliefs) · next step · queue depth (and whether the queue is held) · belief census (✓/○/?) · desire census (`[ ]`/`[→]`/`[✓]`) · open flags · last checkpoint · staleness warnings · in Chat mode, the number of state-changing turns since the last full print. Never mutates state.
 
 ### 4.10 `bdi checkpoint [name]`
-**Behaviour.** The banking macro, and the only version-stamping one: bumps versions of touched deliverables per the campaign's versioning convention; writes or updates `MD5SUMS`; snapshots the state to `BDI_STATE_<name>.md` and hands that snapshot back as the handover for the next session (§8); logs. In repo mode (§7) it also commits and tags.
+**Behaviour.** The banking macro, and the only version-stamping one: bumps versions of touched deliverables per the campaign's versioning convention; writes or updates `MD5SUMS`; snapshots the state to `BDI_STATE_<name>.md` and hands that snapshot back as the handover for the next session (§8); logs. In repo mode (§7) it also commits and tags. In Chat mode there is no file to write: the checkpoint reprints every block in full, word for word from its latest print, and that print is the snapshot to save. A checkpoint rewords nothing.
 **Rule.** A *checkpoint boundary* follows any step whose Bank line calls for a checkpoint. `bdi run` stops there, after the step and before the checkpoint, so a checkpoint is always taken deliberately.
 
 ### 4.11 `bdi park [Dn | Fn | intention] [reason]`
@@ -267,7 +270,7 @@ Campaigns add their own invariants in `CONFIG` (for example a page-count toleran
 - **$AI_{9c}$ (open-minded commitment: persist until believed achieved, believed impossible, OR no longer desired):** governs step boundaries and `bdi park`. Between steps, fresh percepts or reprioritised `DESIRES` may cleanly supersede the active intention.
 - **$AI_{9a}$ (blind commitment: persist until believed achieved):** approximated only inside bounded `bdi run n` batches over stable, mechanical stretches (still bounded by `bdi run`'s hard halt conditions; see the Kinny–Georgeff note, Axis B).
 
-**5.5 Output economy.** No conversational filler in loop mode: deltas, evidence packs, verdicts. Under File mode the full state lives in the file and the reply is the changelog. Teaching interludes remain available on request, outside the loop's output discipline; they change no state. (`next` never pages through one: it always means `bdi step`.)
+**5.5 Output economy.** No conversational filler in loop mode: deltas, evidence packs, verdicts. Under File mode the full state lives in the file and the reply is the changelog. Under Chat mode the reply is also the changelog: the state is the last full print plus the changed blocks printed since. Teaching interludes remain available on request, outside the loop's output discipline; they change no state. (`next` never pages through one: it always means `bdi step`.)
 
 **5.6 Campaign conventions.** Conventions travel with the campaign, recorded in `CONFIG`: for example version-bump discipline, MD5 on every deliverable, show-before-apply for anything touching delivered artefacts, the language and spelling to use, and any information barriers between projects (never violated by context bleed).
 
@@ -398,7 +401,12 @@ Your BDI state blocks act as your Pre-Frontal Cortex (executive controller); use
 generative capabilities strictly inside bounded macro phases.
 Maintain state across this conversation in four XML blocks: <BELIEFS>, <DESIRES>,
 <INTENTION>, <PLAN_QUEUE>, plus <FLAGS> for observations you may not act on.
-Reprint every block, plus a one-line LOG entry, each turn.
+Each turn, reprint in full only the blocks that changed, plus a one-line LOG entry.
+A block you do not reprint is unchanged: its latest print stands. Inside a block you
+reprint, repeat every unchanged line word for word. On bdi checkpoint, or when I ask
+for the full state, reprint every block exactly as it last stood: copy it, do not
+reword, shorten or annotate it. That print is the snapshot I save. bdi status also
+counts the state-changing turns since the last full print.
 
 Rules:
 R1. Every belief cites its source in [brackets]. Uncited factual claims go under a
@@ -418,13 +426,17 @@ R4. Deliberation proposes: check for blocking beliefs first; otherwise score onl
     (Propose mode; say "switch to Auto/Veto" to change.)
 R4a. Ratify = "agreed" (the recommendation), "agreed Dn" (another listed option), or
     a clear synonym ("yes", "go ahead", "go with D-03"). A plan is ratified the same
-    way; "next" also ratifies a plan and runs its first step. If my reply is unclear
+    way; "next" also ratifies a plan and runs its first step. In Auto or Veto a plan
+    is not ratified: queue it, and in Veto run no step until my next message, where an
+    objection sends it back to bdi plan. If my reply is unclear
     (qualified, mixed with a question), commit nothing and ask me one line; never
     guess. If Dn is not on the card, say so in one line, list the options, and keep
-    the card open. A card or plan stays open until my next macro (except bdi status
-    or bdi perceive), and is void if a belief on its "Rests on:" line changes, or
+    the card open. A card or plan stays open until my next macro (except bdi status,
+    bdi perceive or bdi checkpoint), and is void if a belief on its "Rests on:" line changes, or
     (for a card) if a new belief blocks it or makes a listed option impossible.
-    A void or lapsed plan is dropped; re-plan.
+    A void or lapsed plan is dropped; re-plan. An approved plan is never dropped by a
+    belief change: if a belief on its "Rests on:" line changes, say PLAN AT RISK and name
+    the unrun steps affected, run no step, and wait for bdi reconsider.
 R5. Plan steps are atomic triples: Action (does) | Verify (succeeds) | Bank
     (what gets recorded). Reject any step missing any of the three. Commit to one
     specific branch for disjunctive goals and order enabling subgoals sequentially.
@@ -438,13 +450,17 @@ R6. On failure, bdi reconsider (AI9b single-minded persistence): record the fail
     repair the plan if possible, never retry an unmodified failed action; if the
     intention is proven impossible, output INTENTION_DROPPED with the reason,
     propose a fallback desire if partial completion is viable, and return to deliberation.
+    bdi reconsider also repairs a plan at risk: amend or replace the affected unrun steps,
+    keep the intention, show the repaired queue for me to ratify, and resume.
 
 MACROS (recognised only at the start of my message; "bdi-plan" = "bdi plan"):
 bdi perceive [data] · bdi deliberate [desires] · bdi deliberate! · bdi plan ·
 bdi step (alias: next) · bdi reconsider [error] · bdi status · bdi park [item] ·
-agreed [Dn] (ratify)
+bdi checkpoint [name] · agreed [Dn] (ratify)
 
-Acknowledge with an empty state and wait.
+Acknowledge by printing every block, empty, and wait. If I then paste a snapshot saved
+from an earlier bdi checkpoint, load it as the state exactly as given, reprint every
+block word for word, and wait.
 ```
 
 ---
@@ -487,13 +503,13 @@ When asked to create a new `BDI_STATE.md` (via `bdi init [campaign]`, during `bd
 
 ```markdown
 # BDI_STATE — Live Executive Memory
-`BDI_STATE.md` · Last updated: <YYYY-MM-DD> · Protocol: `bdi_llm_protocol.md` v0.6.0
+`BDI_STATE.md` · Last updated: <YYYY-MM-DD> · Protocol: `bdi_llm_protocol.md` v0.6.1
 
 ---
 
 ## CONFIG
 CONFIG: state=File · deliberate=Propose · throttle=Manual     (codes a1·b1·c1)
-PROTOCOL: bdi_llm_protocol.md v0.6.0 (Compiled: bdi-llm skill)
+PROTOCOL: bdi_llm_protocol.md v0.6.1 (Compiled: bdi-llm skill)
 CAMPAIGN: <CAMPAIGN_BINDING>
 CONVENTIONS: <CONVENTIONS — e.g. language/spelling, versioning, checksums, extra invariants>
 
@@ -569,7 +585,7 @@ CONVENTIONS: <CONVENTIONS — e.g. language/spelling, versioning, checksums, ext
 ## LOG
 *Append-only, numbered ledger of macro invocations, mode switches, retired beliefs, and verdicts. The `Ln` number, not the timestamp, fixes the order.*
 
-- `L1` · `<YYYY-MM-DD>` · `INIT` · Instantiated fresh `BDI_STATE.md` from `bdi_llm_protocol.md` v0.6.0 Appendix C (`File · Propose · Manual`).
+- `L1` · `<YYYY-MM-DD>` · `INIT` · Instantiated fresh `BDI_STATE.md` from `bdi_llm_protocol.md` v0.6.1 Appendix C (`File · Propose · Manual`).
 
 ---
 
@@ -593,4 +609,4 @@ CONVENTIONS: <CONVENTIONS — e.g. language/spelling, versioning, checksums, ext
 
 ---
 
-*End of protocol v0.6.0. Feed improvements back here first; the skill follows the version, never leads it.*
+*End of protocol v0.6.1. Feed improvements back here first; the skill follows the version, never leads it.*
