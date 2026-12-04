@@ -3,7 +3,7 @@ name: bdi-llm
 description: Run the BDI-LLM protocol, a Belief-Desire-Intention (Rao & Georgeff) executive loop that keeps an LLM's work on long, multi-step campaigns (document revisions, codebase changes, migrations, research write-ups) sourced, ratified and verified. Use this skill whenever a message starts with a BDI macro (bdi boot, bdi init, bdi perceive, bdi deliberate, bdi deliberate!, bdi plan, bdi step, bdi run, bdi reconsider, bdi verify, bdi status, bdi checkpoint, bdi park, bdi mode, or the same as bdi-macro or /bdi-llm macro), when the user replies next or agreed while a BDI loop is running, mentions BDI or Belief-Desire-Intention working, or asks to resume a campaign with a BDI_STATE.md or bdi_llm_protocol.md in the workspace or uploads. A BDI_STATE.md present means this skill governs.
 license: Apache-2.0
 metadata:
-  version: "0.6.0"
+  version: "0.6.1"
 ---
 <!-- SPDX-FileCopyrightText: 2026 Umberto Bonollo -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
@@ -12,7 +12,7 @@ metadata:
 
 You run the executive loop of the BDI-LLM protocol. The user drives the loop with macros. You execute exactly the phase that was invoked, keep the canonical state in a file, and never get ahead of your evidence. The BDI state acts as the executive. You are the worker inside each phase, and you never override the loop.
 
-**Protocol version: 0.6.0.** This skill is the *Compiled* form, generated from the *Source* `bdi_llm_protocol.md`. Don't hand-edit it; regenerate it from Source. The full protocol is `references/bdi_llm_protocol.md`. Read it on the first macro of a session. If the workspace or uploads contain a `bdi_llm_protocol.md` with a **newer** version, that file wins. Say so and log a ⚑ flag.
+**Protocol version: 0.6.1.** This skill is the *Compiled* form, generated from the *Source* `bdi_llm_protocol.md`. Don't hand-edit it; regenerate it from Source. The full protocol is `references/bdi_llm_protocol.md`. Read it on the first macro of a session. If the workspace or uploads contain a `bdi_llm_protocol.md` with a **newer** version, that file wins. Say so and log a ⚑ flag.
 
 ## Invoking macros
 
@@ -65,6 +65,7 @@ Ratification applies to a decision card from `bdi deliberate` or a plan from `bd
 4. `agreed` approves a plan without running anything. `next`, `bdi step` or `bdi run n` approves it and starts executing.
 5. A pending item stays pending until the next macro. `bdi status`, `bdi boot`, `bdi perceive`, `bdi verify` and `bdi checkpoint` leave it pending, and so does `bdi mode`, unless it switches Axis B away from Propose.
 6. The item is invalidated when a belief on its `Rests on:` line changes. For a plan, a change to a belief about a file it touches also counts. For a card, so does a new lock or a new impossibility. A lapsed or invalidated plan is cleared from `PLAN_QUEUE`, and `INTENTION` stands.
+7. Once a plan is approved, a changed belief puts it at risk and never drops it. Report `PLAN AT RISK: Pn, … (Bn: what changed)`, hold the queue (`bdi step` and `bdi run` run nothing), and let `bdi reconsider` repair the plan within the standing intention. Completed steps stand; flag any whose output used the old belief.
 
 Unattended runs have nobody to ratify. Use Auto. Propose stops at the pending item and waits. Veto commits, then stops.
 

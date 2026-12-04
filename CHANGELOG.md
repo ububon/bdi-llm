@@ -5,7 +5,47 @@
 
 All notable changes to the BDI-LLM protocol and the `bdi-llm` skill are recorded here. The protocol (`bdi_llm_protocol.md`) is the Source; the skill is compiled from it and always carries the same version number.
 
+bdi-llm BA, the Copilot variant in `copilot/bdi_llm_ba/`, has its own version number. Its entries are headed with its name and say which protocol version it follows.
+
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [bdi-llm BA 0.1.0] - 2026-12-04
+
+First release of bdi-llm BA, a variant of the protocol for business-requirements work in Microsoft 365 Copilot. It follows protocol 0.6.1.
+
+### Added
+
+- **bdi-llm BA**, in `copilot/bdi_llm_ba/`. One generated file, `bdi_llm_ba.md`, is uploaded to a Copilot chat and started with `bdi boot`. It is built from seven source files in the same folder.
+- **An engine adapted from Appendix A of the protocol** (`Core/BDI_Engine.md`), for an assistant with no file system. It keeps one committed intention, a closed list of desires, ratification with `agreed`, plan steps made of Action, Verify and Bank, and flags for anything off-task. After a command that changes the state, only the sections that changed are reprinted; `bdi checkpoint` prints the whole state.
+- **Rules for business analysis** (`Core/BDI_Core.md`):
+  - A belief lifecycle from Proposed to Retired.
+  - Six grounding levels, G1 to G6, for how far a source can be trusted.
+  - Three verification levels, V1 to V3. The assistant cannot verify on its own say-so.
+  - Confidence bands (High, Medium, Low) read off grounding and verification, never a percentage.
+- **Typed, risk-rated plan steps**: reasoning, retrieval, tool and artefact steps, each rated Low, Medium or High. An unrated step counts as High. High risk steps always need approval.
+- **Three modes**: Manual, Assisted and Auto. What the assistant may reach is a separate Tools setting.
+- **A plan at risk.** When a belief an approved plan rests on is challenged, the plan is kept and held, and `bdi reconsider` repairs it, as in protocol 0.6.1.
+- **Packs**: a requirements-analysis domain pack with ten quality checks, a Business Requirements artefact pack (high-level requirements, user stories, business rules, acceptance criteria and dependencies), and a review pack.
+- **Its own state file**, `BDI_State_BA.md`, with a blank template. The name and layout differ from the protocol's `BDI_STATE.md`.
+- **Commands**: `bdi boot`, `bdi perceive`, `bdi deliberate`, `agreed`, `bdi plan`, `next`, `bdi review`, `bdi reconsider`, `bdi park`, `bdi status`, `bdi checkpoint`, `bdi export`, `bdi style` and `bdi mode`.
+- `scripts/build-ba-kit.sh`, which builds the upload file and checks that every source file carries the same kit version and protocol basis.
+- **A smoke test**, `copilot/bdi_llm_ba/SmokeTest.md`: one prompt that walks an assistant through a scripted session, a step per `next`, and reports PASS or FAIL for each step.
+- A guide for the kit, `copilot/bdi_llm_ba/README.md`, and pointers to it from `README.md` and `docs/macros.md`.
+
+## [0.6.1] - 2026-12-04
+
+Chat mode prints less, an approved plan is put at risk where it used to be dropped, and the handling of a plan under Auto and Veto is spelled out. File and Audit modes print as before.
+
+### Changed
+
+- **Chat mode reprints only the blocks that changed** *(behaviour)*, each in full. A block that is not reprinted is unchanged. This reverses the 0.6.0 change that made Appendix A reprint every block each turn: in a chat with no file system, replies grew with the state and soon became too long to use.
+- **`bdi checkpoint` in Chat mode reprints every block** *(behaviour)*, word for word from its latest print. That print is the snapshot to save. Appendix A gains `bdi checkpoint [name]`, and a pending card or plan stays open across it.
+- **An approved plan is put at risk, never dropped, when a belief it rests on changes** *(behaviour)*. Claude reports `PLAN AT RISK`, holds the queue, and `bdi reconsider` repairs the plan within the standing intention. Until now the protocol covered pending plans only, and assistants disagreed about approved ones. Appendix A carries the same rule.
+- **A plan under Auto or Veto is queued without ratification** *(clarification)*. Under Veto it is announced with the veto window open: no step runs until your next message, and an objection returns it to `bdi plan`. Section 4 and Appendix A now say so.
+- **Appendix A can resume from a snapshot.** Paste the prompt, then the saved snapshot, and the assistant loads it word for word.
+- **`bdi status` in Chat mode** shows the number of state-changing turns since the last full print, because between two full prints no single reply holds the whole state.
+- **Section 3** describes Chat mode's new cost: no persistence, and the state spread over many replies between checkpoints.
+- **The `bdi-llm` skill** is regenerated from the protocol at 0.6.1.
 
 ## [0.6.0] - 2026-12-04
 
@@ -69,5 +109,6 @@ First public release.
 - **Deployment guide** for Claude Code, Git/GitHub and VS Code, plus a boot-kit for moving between sessions, a recovery drill, a Chat-mode prompt for any LLM (Appendix A) and a ten-turn worked example (Appendix B).
 - **The `bdi-llm` skill** (`claude/skills/bdi-llm/`, released as `bdi-llm.skill`). It is compiled from the protocol and carries the full rulebook and the state template. In Claude Code it gives the single slash command `/bdi-llm`.
 
+[0.6.1]: https://github.com/ububon/bdi-llm/releases/tag/v0.6.1
 [0.6.0]: https://github.com/ububon/bdi-llm/releases/tag/v0.6.0
 [0.5.0]: https://github.com/ububon/bdi-llm/releases/tag/v0.5.0

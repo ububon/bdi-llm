@@ -57,6 +57,8 @@ It copies the `claude/skills/bdi-llm/` folder into your project's `.claude/skill
 
 To update, copy the folder again (or ask Claude Code to).
 
+**4. Microsoft 365 Copilot, for business analysts.** Upload [`copilot/bdi_llm_ba/bdi_llm_ba.md`](copilot/bdi_llm_ba/bdi_llm_ba.md) to a Copilot chat and say `bdi boot`. This is **bdi-llm BA**, a variant of the protocol for business-requirements work: requirements, user stories, business rules and acceptance criteria, with traceability between them. It has its own state file and its own set of commands, so start with its guide: [`copilot/bdi_llm_ba/README.md`](copilot/bdi_llm_ba/README.md).
+
 Step-by-step guide for Claude: [`claude/README.md`](claude/README.md). All macros on one page: [`docs/macros.md`](docs/macros.md).
 
 ### Your first session
@@ -100,13 +102,20 @@ bdi-llm/
 ├── claude/
 │   ├── README.md                ← getting started with Claude
 │   └── skills/bdi-llm/          ← the Claude skill (generated from the protocol)
+├── copilot/
+│   └── bdi_llm_ba/              ← bdi-llm BA: business-requirements kit for Microsoft 365 Copilot
+│       ├── README.md            ← getting started with the kit
+│       ├── bdi_llm_ba.md        ← the one file to upload (generated from the kit's source files)
+│       ├── SmokeTest.md         ← a scripted self-test to paste into a chat
+│       └── Core/ · DomainPacks/ · ArtefactPacks/ · State/   ← the kit's source files
 ├── scripts/build-skill.sh       ← regenerates and packages the skill
+├── scripts/build-ba-kit.sh      ← regenerates the kit's upload file and checks it
 ├── CHANGELOG.md
 ├── LICENSE                      ← Apache 2.0
 └── NOTICE
 ```
 
-The protocol is the source of truth. The Claude skill is generated from it, and the build script checks that the two copies match.
+The protocol is the source of truth. The Claude skill is generated from it, and the build script checks that the two copies match. bdi-llm BA is a variant with its own version number. Each of its files names the protocol version it follows, and its build script checks that they agree.
 
 ## References
 
