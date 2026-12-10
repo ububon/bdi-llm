@@ -11,7 +11,7 @@ Tell Claude Code:
 
 > *"Install bdi-llm from https://github.com/ububon/bdi-llm into this project."*
 
-It copies [`skills/bdi-llm/`](skills/bdi-llm/) into your project's `.claude/skills/`. Or copy that folder yourself: into `.claude/skills/` for one project, or `~/.claude/skills/` for all your projects. Either way you get the `/bdi-llm` command.
+It copies [`skills/bdi-llm/`](https://github.com/ububon/bdi-llm/tree/main/claude/skills/bdi-llm) into your project's `.claude/skills/`. Or copy that folder yourself: into `.claude/skills/` for one project, or `~/.claude/skills/` for all your projects. Either way you get the `/bdi-llm` command.
 
 To update, copy the folder again (or ask Claude Code to).
 
