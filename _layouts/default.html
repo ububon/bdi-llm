@@ -1,0 +1,110 @@
+{%- comment -%}
+SPDX-FileCopyrightText: 2026 Umberto Bonollo
+SPDX-License-Identifier: Apache-2.0
+
+Page frame for the GitHub Pages site. It replaces the Primer theme's default
+layout to add a header with navigation, a footer, and Mermaid diagrams.
+The navigation links come from "nav" in _config.yml.
+{%- endcomment -%}
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: 'en-AU' }}">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+{% seo %}
+    <link rel="stylesheet" href="{{ '/assets/css/style.css?v=' | append: site.github.build_revision | relative_url }}">
+    <style>
+      .site-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.25rem 1.5rem;
+        padding-bottom: 0.75rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid #d0d7de;
+      }
+      .site-header .site-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: inherit;
+      }
+      .site-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .site-nav li { margin: 0; }
+      .site-nav a[aria-current="page"] {
+        color: inherit;
+        font-weight: 600;
+      }
+      .site-footer {
+        margin-top: 3rem;
+        padding-top: 1rem;
+        border-top: 1px solid #d0d7de;
+        font-size: 0.875rem;
+        color: #57606a;
+      }
+      .mermaid-diagram {
+        margin: 1rem 0;
+        text-align: center;
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container-lg px-3 my-5 markdown-body">
+      <header class="site-header">
+        <a class="site-title" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+        <nav aria-label="Site">
+          <ul class="site-nav">
+            {%- for item in site.nav %}
+            <li>
+              {%- if item.external %}
+              <a href="{{ item.url }}">{{ item.title }}</a>
+              {%- else %}
+              <a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a>
+              {%- endif %}
+            </li>
+            {%- endfor %}
+          </ul>
+        </nav>
+      </header>
+
+      <main>
+{{ content }}
+      </main>
+
+      <footer class="site-footer">
+        © 2026 Umberto Bonollo. Licensed under
+        <a href="{{ '/LICENSE' | relative_url }}">Apache 2.0</a>.
+        Source on <a href="https://github.com/ububon/bdi-llm">GitHub</a>.
+      </footer>
+    </div>
+
+    <script type="module">
+      // Jekyll prints ```mermaid blocks as code. Find them and draw them as diagrams.
+      // Mermaid is only downloaded on pages that actually contain a diagram.
+      const sources = document.querySelectorAll(
+        'div.language-mermaid code, pre > code.language-mermaid'
+      );
+      if (sources.length) {
+        const { default: mermaid } = await import(
+          'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'
+        );
+        for (const code of sources) {
+          const block = code.closest('div.language-mermaid') || code.closest('pre');
+          const diagram = document.createElement('div');
+          diagram.className = 'mermaid mermaid-diagram';
+          diagram.textContent = code.textContent;
+          block.replaceWith(diagram);
+        }
+        mermaid.initialize({ startOnLoad: false });
+        await mermaid.run({ querySelector: '.mermaid' });
+      }
+    </script>
+  </body>
+</html>
