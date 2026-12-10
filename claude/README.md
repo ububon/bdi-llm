@@ -15,6 +15,12 @@ It copies [`skills/bdi-llm/`](https://github.com/ububon/bdi-llm/tree/main/claude
 
 To update, copy the folder again (or ask Claude Code to).
 
+**One-line install, also for other coding agents.** The open [`skills`](https://skills.sh) CLI installs the same skill folder for Claude Code, and for GitHub Copilot, Cursor, Codex and other agents that read `SKILL.md`:
+
+```
+npx skills add ububon/bdi-llm
+```
+
 **In VS Code:** the Claude Code chat panel offers only some of the installed skills and commands. If `/bdi-llm` doesn't appear there, run `claude` in VS Code's integrated terminal instead. Typing `bdi <macro>` works either way.
 
 ## 2. Claude (web, desktop and mobile apps), as a skill

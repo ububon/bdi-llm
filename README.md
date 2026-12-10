@@ -57,6 +57,12 @@ It copies the `claude/skills/bdi-llm/` folder into your project's `.claude/skill
 
 To update, copy the folder again (or ask Claude Code to).
 
+**One-line install, also for other coding agents.** The open [`skills`](https://skills.sh) CLI installs the same skill folder for Claude Code, and for GitHub Copilot, Cursor, Codex and other agents that read `SKILL.md`:
+
+```
+npx skills add ububon/bdi-llm
+```
+
 **4. Microsoft 365 Copilot, for business analysts.** Upload [`copilot/bdi_llm_ba/bdi_llm_ba.md`](copilot/bdi_llm_ba/bdi_llm_ba.md) to a Copilot chat and say `bdi boot`. This is **bdi-llm BA**, a variant of the protocol for business-requirements work: requirements, user stories, business rules and acceptance criteria, with traceability between them. It has its own state file and its own set of commands, so start with its guide: [`copilot/bdi_llm_ba/README.md`](copilot/bdi_llm_ba/README.md).
 
 Step-by-step guide for Claude: [`claude/README.md`](claude/README.md). All macros on one page: [`docs/macros.md`](docs/macros.md).
