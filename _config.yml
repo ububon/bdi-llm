@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: 2026 Umberto Bonollo
+# SPDX-License-Identifier: Apache-2.0
+#
+# GitHub Pages (Jekyll) settings for https://ububon.github.io/bdi-llm/
+# This file only affects the website; it changes nothing in the repo view.
+
+title: bdi-llm
+description: >-
+  A BDI (Belief–Desire–Intention) executive control loop for LLM agents
+lang: en-AU
+
+# The default GitHub Pages theme, pinned so the look doesn't change under us.
+# The page frame (header, navigation, footer, Mermaid) is _layouts/default.html.
+theme: jekyll-theme-primer
+plugins:
+  - jekyll-seo-tag
+
+# Links shown in the site header, in order.
+# "url" is relative to the site root; "external: true" marks off-site links.
+nav:
+  - title: Home
+    url: /
+  - title: Protocol
+    url: /bdi_llm_protocol.html
+  - title: Macros
+    url: /docs/macros.html
+  - title: Claude skill
+    url: /claude/
+  - title: Copilot BA kit
+    url: /copilot/bdi_llm_ba/
+  - title: GitHub
+    url: https://github.com/ububon/bdi-llm
+    external: true
+
+# Build scripts are for the repo, not the website.
+exclude:
+  - scripts/
