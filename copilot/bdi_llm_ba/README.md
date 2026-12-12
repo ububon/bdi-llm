@@ -162,6 +162,8 @@ Behaviour is checked in a chat with [`SmokeTest.md`](SmokeTest.md). You paste on
 
 The assistant marks its own work in that test, so treat a verdict as a first pass and read the reply above it. If a step fails, please open an [issue](https://github.com/ububon/bdi-llm/issues) with the step number and the reply.
 
+Questions or feedback? See [Contact](https://github.com/ububon/bdi-llm#contact).
+
 ## Licence
 
 Apache License 2.0. See [LICENSE](../../LICENSE) and [NOTICE](../../NOTICE).
