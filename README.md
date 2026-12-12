@@ -135,6 +135,11 @@ The protocol is the source of truth. The Claude skill is generated from it, and 
 
 Umberto Bonollo is a computer scientist who co-authored the paper "[Procedural Expert Systems](https://ijcai.org/proceedings/1983/0035.pdf)" (IJCAI) with Professor Michael Georgeff while in the Department of Computer Science at Monash University. The paper described expert systems that used procedures that pursue goals while still reacting to new observations, a cited early step towards the Procedural Reasoning System (PRS) and, later, Rao and Georgeff's BDI (Belief–Desire–Intention) AI architecture. bdi-llm brings that BDI architecture to today's LLM agents.
 
+## Contact
+
+- **Bugs and feature requests:** open an [issue](https://github.com/ububon/bdi-llm/issues).
+- **Anything else:** message me on [LinkedIn](https://www.linkedin.com/in/umberto-bert-bonollo-2617a14/).
+
 ## Licence
 
 Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
