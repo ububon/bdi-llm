@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
 # BDI-LLM Protocol
-`bdi_llm_protocol.md` · Version 0.6.2 · 2026-12-13 · Australian English · Fixed-only interim candidate
+`bdi_llm_protocol.md` · Version 0.6.2 · 2026-12-13 · Australian English · Fixed-only interim release
 
 **What this is.** A working protocol that puts a Belief–Desire–Intention (BDI) executive in charge of a large language model. The BDI architecture of Rao & Georgeff (KR'91; ICMAS-95) and its PRS execution model decide *what* to pursue, *when* to commit, and *when* to reconsider; the LLM does the drafting, reading and reasoning inside each phase. Upload this one file to a chat, or install it as the `bdi-llm` Claude skill, and drive the loop with the macros in §4.
 
@@ -74,7 +74,7 @@ Sections, in order (canonical blank template in **Appendix C**):
 
 **Desire status marks:** `[ ]` unmet and open for deliberation · `[→]` currently committed as `INTENTION` · `[✓]` verified fulfilled (excluded from future deliberation scoring unless reopened).
 
-**Evidence rule.** Recheck inherited facts before relying on them. Unverified evidence cannot establishes the present contents of a file.
+**Evidence rule.** Recheck inherited facts before relying on them. Unverified evidence cannot establish the present contents of a file.
 
 **Mental-state consistency.** When idle, no desire is active. Otherwise exactly one `[→]` desire owns the intention and every executable step. Pending cards can exist while idle. A committed goal requires evidence of feasibility. In the strict branching-time reading, $\operatorname{BEL}(\operatorname{optional}(\Diamond D))$ requires a successful future in every belief-accessible world. The practical gate distinguishes supported, unresolved and ruled out. Investigate material unknowns. An absence of contrary evidence alone cannot establish feasibility. This operational approximation is inspired by AI1–AI2 and CI1–CI2.
 
@@ -139,7 +139,7 @@ Announce the commitment and persist a veto window. Only a clear human direction 
 *Avoid when:* stakes are high enough that even a *committed* wrong intention pollutes the record; unattended runs that are meant to make progress, because with no next message nothing after the commitment executes (see §6, Stage 4).
 *Cost:* one fewer round-trip than Propose; the veto burden shifts to you.
 
-**Boldness and the Kinny–Georgeff result.** Their Tileworld experiments (IJCAI-91) compared bold agents, which finish the current plan before reconsidering, with cautious ones, which reconsider after every step. Bold agents did better when the world changed slowly, and cautious ones caught up as it changed faster. The best results came from staying bold while reacting to the particular changes that matter, such as the target disappearing. The loop is built that way: `bdi run` (Axis C) is bold within a plan and stops only on its halt conditions, and a pending card or plan is invalidated only by a change that bears on it, such as a change to a belief it rests on (§4, Ratification rule 6). Ratification itself is a separate question. It depends on what a wrong commitment would cost, not on how fast the world changes, so keep Propose for anything others will see or rely on.
+**Boldness and the Kinny–Georgeff result.** Their Tileworld experiments (IJCAI-91) compared bold agents, which finish the current plan before reconsidering, with cautious ones, which reconsider after every step. Bold agents did better when the world changed slowly, and cautious ones caught up as it changed faster. The best results came from staying bold while reacting to the particular changes that matter, such as the target disappearing. The loop is built that way: `bdi run` (Axis C) is bold within a plan and stops only at its limits, holds and gates (§4.6), and a pending card or plan is invalidated only by a change that bears on it, such as a change to a belief it rests on (§4, Ratification rule 6). Ratification itself is a separate question. It depends on what a wrong commitment would cost, not on how fast the world changes, so keep Propose for anything others will see or rely on.
 
 ### Axis C — the throttle
 
@@ -153,7 +153,7 @@ Every phase is macro-invoked; `bdi step` executes exactly one O-step, shows its 
 `bdi run 5` permits at most five attempted steps, repairs included. §4.6 governs continuation. In Auto, findings without an execution impact remain advisory. Propose and Veto preserve their review boundaries.
 *Use when:* mechanical stretches with crisp Verify lines: renaming a term across twenty files, a bibliography merge, a lint-fix sweep.
 *Avoid when:* steps are judgement-laden or Verify lines are weak: an auto-run is only as safe as its checks.
-*Cost:* errors surface at batch end, not step end (bounded by the halt conditions).
+*Cost:* you see the evidence at the end of the run, not after each step (bounded by the run allowance and §4.6).
 
 **Verified — Batch + `bdi verify fresh` independent sceptic** · aliases: `c3`, `two-key`
 Require an independent PASS for the exact candidate before acceptance. A missing reviewer leaves acceptance pending. A failed verdict can trigger a safe Auto repair and another independent check within the remaining run.

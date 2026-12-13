@@ -122,6 +122,7 @@ bdi_llm_ba/
 ├── README.md                           ← this page
 ├── bdi_llm_ba.md                       ← the one file to upload (generated; do not edit it here)
 ├── SmokeTest.md                        ← a scripted self-test to paste into a chat
+├── SmokeModes.md                       ← short checks of the three modes, recovery and risk
 ├── Core/
 │   ├── BDI_Core.md                     ← what is tracked and the rules that bind it
 │   ├── BDI_Engine.md                   ← how the loop runs: commands, approval, plan steps
@@ -163,6 +164,8 @@ The two state files are not interchangeable. Use one or the other in a chat, not
 Run `bash scripts/check-release.sh` from the repository root to check package integrity, the exact protocol basis, decision tables and local regression scenarios. Use the host test below for response quality and persistence.
 
 Behaviour is checked in a chat with [`SmokeTest.md`](SmokeTest.md). You paste one prompt, then type `next` for each of its steps. For each step the assistant shows the reply the kit requires, checks it against the step's pass conditions and reports PASS or FAIL. The steps cover booting with no state, sourced beliefs, an instruction hidden in a document, approval with `agreed`, plan steps, verification, review, a plan put at risk by a corrected note, the checkpoint, and booting again from a saved state and document.
+
+Shorter checks are in [`SmokeModes.md`](SmokeModes.md). They compare Manual, Assisted and Auto on one small example, then cover recovery and risk, conflicting sources and traceability.
 
 The assistant marks its own work in that test, so treat a verdict as a first pass and read the reply above it. When reporting a failure, give the step number and a redacted synthetic example. Keep private project data out of public issues.
 

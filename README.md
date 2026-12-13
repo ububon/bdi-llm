@@ -3,7 +3,7 @@
 
 # bdi-llm
 
-**v0.6.2 Fixed only · Copilot BA v0.2.0 · release candidate.** Use the files in this checkout to test this version. Remote main and the latest public release can differ.
+**Version 0.6.2 of the protocol and Claude skill, with version 0.2.0 of the Copilot business-analyst kit.** This edition is Fixed only: it keeps each campaign's own history and does not learn or reuse methods across campaigns.
 
 ## Try it and check your setup
 
@@ -54,7 +54,7 @@ flowchart TD
 
 ## Get started
 
-For the local candidate use `dist/bdi-llm.skill` or the generated `claude/skills/bdi-llm/` folder. Published install commands below follow the version available upstream. Verify the version before use.
+Pick whichever suits how you work.
 
 **1. Any chat assistant (no install).** Upload [`bdi_llm_protocol.md`](bdi_llm_protocol.md) to the chat and say `bdi boot`. Without file tools, use the portable prompt in Appendix A of the protocol (Chat mode).
 
@@ -118,8 +118,11 @@ Modes trade safety for speed. The default is **File · Propose · Manual**: stat
 bdi-llm/
 ├── bdi_llm_protocol.md          ← the protocol: upload this, or read it
 ├── docs/macros.md               ← one-page macro cheat-sheet (all assistants)
+├── docs/smoke-tests.md          ← smoke tests: quick offline checks and live trials
+├── docs/release-0.6.2.md        ← release checks and migration notes for v0.6.2
 ├── claude/
 │   ├── README.md                ← getting started with Claude
+│   ├── SmokeTest.md             ← smoke tests for the Claude skill
 │   └── skills/bdi-llm/          ← the Claude skill (generated from the protocol)
 ├── copilot/
 │   └── bdi_llm_ba/              ← bdi-llm BA: business-requirements kit for Microsoft 365 Copilot
@@ -128,6 +131,7 @@ bdi-llm/
 │       ├── SmokeTest.md         ← a scripted self-test to paste into a chat
 │       └── Core/ · DomainPacks/ · ArtefactPacks/ · State/   ← the kit's source files
 ├── tests/                       ← offline Python checks and simulated cases
+├── scripts/smoke.py             ← quick offline checks (no install, no network)
 ├── scripts/check-release.sh     ← check tracked outputs before rebuilding
 ├── scripts/build-skill.sh       ← regenerates and packages the skill
 ├── scripts/build-ba-kit.sh      ← regenerates the kit's upload file and checks it

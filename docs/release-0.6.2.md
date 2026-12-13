@@ -3,7 +3,7 @@
 
 # Release checks and migration
 
-This candidate combines protocol and Claude v0.6.2 with Copilot BA v0.2.0. Fixed is the only behaviour. Retain evidence and attempts within a campaign. No method library, selection, ranking or cross-project transfer is available.
+This release combines protocol and Claude v0.6.2 with Copilot BA v0.2.0. Fixed is the only behaviour. Retain evidence and attempts within a campaign. No method library, selection, ranking or cross-project transfer is available.
 
 ## What changes for v0.6.1 users
 

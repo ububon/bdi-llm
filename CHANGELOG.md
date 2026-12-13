@@ -14,6 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Support bounded in-scope Auto repairs, equivalent Verify corrections and independent work during a local hold.
 - Keep original obligations, required reviews, authority, remaining allowance and operation IDs through recovery.
 - Preserve pending items on invalid commands. Require clear human direction for Veto.
+- `bdi run` takes an optional count. A new campaign gets a default allowance of 20, and an older campaign needs an explicit count.
+- Boot checks trust and authority before any inherited probe and never grants approval.
 - This interim edition is Fixed only. It retains live campaign history without creating or importing reusable methods.
 - Generate a short Claude launcher and byte-matched protocol reference. Check the exact reproducible two-file archive, including its version and contents.
 - Add offline tests, pre-build drift checks and a read-only GitHub Actions job. See the [migration and release checks](docs/release-0.6.2.md).

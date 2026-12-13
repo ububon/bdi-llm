@@ -10,7 +10,7 @@ Start with the row matching what you downloaded. Each runtime works on its own. 
 | [Portable protocol](../bdi_llm_protocol.md) or its compact Appendix A | Chat trial below | A qualified reply leaves work pending. One Manual step runs per request. |
 | [Claude Code folder](../claude/skills/bdi-llm/) or a Claude archive | [Claude smoke tests](../claude/SmokeTest.md) | Explicit activation, matching reference, evidence and the correct stopping point |
 | [Copilot BA upload](../copilot/bdi_llm_ba/bdi_llm_ba.md) | [Two-session test](../copilot/bdi_llm_ba/SmokeTest.md) and [mode checks](../copilot/bdi_llm_ba/SmokeModes.md) | Manual, Assisted and Auto obey separate step approvals and recover correctly |
-| Whole checkout or GitHub source ZIP | Offline command below | Five PASS headings and a zero exit code |
+| Whole checkout or GitHub source ZIP | Offline command below | A PASS line for every check and a zero exit code |
 | Maintainer or CI | Full regression and host checks below | Reproducible builds, passing tests and recorded host results |
 
 ## Quick offline checks
