@@ -9,6 +9,24 @@ bdi-llm BA, the Copilot variant in `copilot/bdi_llm_ba/`, has its own version nu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.2] - Unreleased
+
+- Support bounded in-scope Auto repairs, equivalent Verify corrections and independent work during a local hold.
+- Keep original obligations, required reviews, authority, remaining allowance and operation IDs through recovery.
+- Preserve pending items on invalid commands. Require clear human direction for Veto.
+- This interim edition is Fixed only. It retains live campaign history without creating or importing reusable methods.
+- Generate a short Claude launcher and byte-matched protocol reference. Check the exact reproducible two-file archive, including its version and contents.
+- Add offline tests, pre-build drift checks and a read-only GitHub Actions job. See the [migration and release checks](docs/release-0.6.2.md).
+
+## [bdi-llm BA 0.2.0] - Unreleased
+
+Based on protocol 0.6.2, Fixed only.
+
+- Continue safe Auto repairs within an explicit allowance and keep local holds scoped to real dependencies.
+- Bind risk approvals, verification and sign-off to the relevant revision. Require fresh approval for Medium, High and Unknown in every mode.
+- Separate provenance from authority and reconcile traceability against the full inventory. Preserve pending approvals, attempts and unresolved outcomes on handover.
+- Rebuild the seven-file bundle and reject missing, older or newer protocol bases.
+
 ## [bdi-llm BA 0.1.0] - 2026-12-04
 
 First release of bdi-llm BA, a variant of the protocol for business-requirements work in Microsoft 365 Copilot. It follows protocol 0.6.1.

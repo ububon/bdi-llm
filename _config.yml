@@ -35,3 +35,5 @@ nav:
 # Build scripts are for the repo, not the website.
 exclude:
   - scripts/
+  - tests/
+  - dist/

@@ -13,3 +13,11 @@ MD5SUMS
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Local checks and live BA project state
+__pycache__/
+*.py[cod]
+BDI_State_BA.md
+BDI_State_BA_*.md
+!copilot/bdi_llm_ba/State/BDI_State_BA_Template.md
+SHA256SUMS

@@ -1,10 +1,10 @@
 <!-- SPDX-FileCopyrightText: 2026 Umberto Bonollo -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- bdi-llm variant: copilot/bdi_llm_ba · variant version 0.1.0 · basis: bdi_llm_protocol.md v0.6.1 -->
+<!-- bdi-llm variant: copilot/bdi_llm_ba · variant version 0.2.0 · basis: bdi_llm_protocol.md v0.6.2 -->
 
 # BDI Configuration
 
-`BDI_Config.md` · bdi-llm BA 0.1.0 · Australian English
+`BDI_Config.md` · bdi-llm BA 0.2.0 · Australian English
 
 The settings for one deployment. `BDI_Core.md` defines what each setting means.
 
@@ -14,6 +14,9 @@ The settings for one deployment. `BDI_Core.md` defines what each setting means.
 - Mode: Manual *(Manual, Assisted or Auto)*
 - Tools: None *(None, Retrieval, or Retrieval plus approved workflows)*
 - Style: Business *(Strict, Business, Conversational or Workshop)*
+- Behaviour: Fixed only
+- New run allowance: 20 attempted operations. Preserve smaller outstanding limits.
+- Verification and permission gates survive recovery and mode changes.
 
 ## State
 
@@ -36,7 +39,7 @@ The settings for one deployment. `BDI_Core.md` defines what each setting means.
 
 ## Grounding Order
 
-Highest trust first. The levels are defined in `BDI_Core.md`, section 9.
+Search order only. Resolve authority, applicability, versions and conflicts under `BDI_Core.md` section 9.
 
 1. G1 Attached files
 2. G2 SharePoint documents and Confluence documents
@@ -54,7 +57,7 @@ Highest trust first. The levels are defined in `BDI_Core.md`, section 9.
 ## Risk Policy
 
 - Unrated or unknown risk: High
-- Approval gate: High in every mode; Medium in Manual and Assisted; Low follows the mode
+- Approval gate: Medium, High and Unknown require fresh step approval in every mode. Low follows the mode.
 
 ## Export Policy
 

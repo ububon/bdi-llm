@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 Umberto Bonollo
+# SPDX-License-Identifier: Apache-2.0
+name: Verify Fixed release
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Quick offline smoke tests
+        run: python3 -B scripts/smoke.py all
+      - name: Rebuild and run the full regression suite
+        run: bash scripts/check-release.sh
+      - name: Confirm the release archive
+        run: python3 -B scripts/smoke.py claude --require-package
+      - run: git diff --check && git diff --exit-code

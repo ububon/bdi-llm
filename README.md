@@ -3,6 +3,14 @@
 
 # bdi-llm
 
+**v0.6.2 Fixed only · Copilot BA v0.2.0 · release candidate.** Use the files in this checkout to test this version. Remote main and the latest public release can differ.
+
+## Try it and check your setup
+
+Use the protocol on its own in chat, the Claude folder with its bundled reference, or the single Copilot BA upload. Each works independently. Python is only needed for the offline checks.
+
+From the repository root, run `python3 -B scripts/smoke.py all` with Python 3.12. On Windows use `py -3.12 -B scripts/smoke.py all`. No API key, package install or Git history is required. For live checks, see the [smoke test guide](docs/smoke-tests.md), [Claude trial](claude/SmokeTest.md) and [Copilot BA test](copilot/bdi_llm_ba/SmokeTest.md).
+
 **A BDI (Belief–Desire–Intention) executive control loop for LLM agents:** Rao & Georgeff's classic AI architecture as a Claude skill, and an upload-and-go protocol for any LLM.
 
 ---
@@ -19,31 +27,34 @@ Strong teams don't fix this by hiring a smarter engineer. They add a **tech lead
 - **Desires** are the backlog: a closed list of goals. Nobody invents tickets mid-sprint.
 - **The intention** is the one ticket in progress. It's held until it's done, shown to be impossible, or deliberately set aside.
 - **Plans** are tasks with acceptance criteria: do *this*, verify *that*, record *this*. One step at a time, by default with your sign-off.
-- **Verification** is code review by someone who didn't write the code: a fresh, independent agent that tries to prove the work wrong.
+- **Verification** checks the current result against the agreed criteria. Verified mode also requires an independent pass for the exact revision.
 - **Anything off-task** gets a ticket, not a fix in this change. The model notes it and keeps going.
 
 The model still does all the clever work: reading, reasoning, drafting, coding. The loop decides *what* it works on, *when* it commits, and *when* it stops to reconsider.
 
 ## The loop
 
+The default is Manual. Auto can continue eligible work within its authorised run. A recovery checkpoint can preserve incomplete work at any stage.
+
 ```mermaid
-flowchart LR
-    P["bdi perceive<br/>read the world,<br/>record sourced beliefs"] --> D["bdi deliberate<br/>choose one goal<br/>(you ratify)"]
-    D --> PL["bdi plan<br/>Action · Verify · Bank<br/>steps"]
-    PL --> S["bdi step  (next)<br/>do exactly one step,<br/>show the evidence"]
-    S -->|Verify passes| V["bdi verify<br/>re-check, optionally<br/>by a fresh sceptic"]
-    S -->|Verify fails| R["bdi reconsider<br/>failure becomes a belief;<br/>repair the plan"]
+flowchart TD
+    P["Perceive evidence"] --> D["Choose one goal"]
+    D --> PL["Plan and check authority"]
+    PL --> S["Attempt an eligible step"]
+    S --> V{"Check result"}
+    V -->|More work| PL
+    V -->|Repair supported| R["Repair within scope"]
     R --> PL
-    V --> C["bdi checkpoint<br/>bank it: snapshot,<br/>checksums, commit"]
-    C --> P
-    ST[("BDI_STATE.md<br/>the single source of truth")] -.- P
-    ST -.- D
-    ST -.- S
+    V -->|No route or budget| H["Save pending work"]
+    V -->|Criteria met| A{"Required reviews passed?"}
+    A -->|Yes| C["Record acceptance"]
+    A -->|Pending| H
+    A -->|Repair possible| R
 ```
 
 ## Get started
 
-Pick whichever suits how you work.
+For the local candidate use `dist/bdi-llm.skill` or the generated `claude/skills/bdi-llm/` folder. Published install commands below follow the version available upstream. Verify the version before use.
 
 **1. Any chat assistant (no install).** Upload [`bdi_llm_protocol.md`](bdi_llm_protocol.md) to the chat and say `bdi boot`. Without file tools, use the portable prompt in Appendix A of the protocol (Chat mode).
 
@@ -63,7 +74,7 @@ To update, copy the folder again (or ask Claude Code to).
 npx skills add ububon/bdi-llm
 ```
 
-**4. Microsoft 365 Copilot, for business analysts.** Upload [`copilot/bdi_llm_ba/bdi_llm_ba.md`](copilot/bdi_llm_ba/bdi_llm_ba.md) to a Copilot chat and say `bdi boot`. This is **bdi-llm BA**, a variant of the protocol for business-requirements work: requirements, user stories, business rules and acceptance criteria, with traceability between them. It has its own state file and its own set of commands, so start with its guide: [`copilot/bdi_llm_ba/README.md`](copilot/bdi_llm_ba/README.md).
+**4. Microsoft 365 Copilot, for business analysts (BA v0.2.0).** Upload [`copilot/bdi_llm_ba/bdi_llm_ba.md`](copilot/bdi_llm_ba/bdi_llm_ba.md) to a Copilot chat and say `bdi boot`. This is **bdi-llm BA**, a variant of the protocol for business-requirements work: requirements, user stories, business rules and acceptance criteria, with traceability between them. It has its own state file and its own set of commands, so start with its guide: [`copilot/bdi_llm_ba/README.md`](copilot/bdi_llm_ba/README.md).
 
 Step-by-step guide for Claude: [`claude/README.md`](claude/README.md). All macros on one page: [`docs/macros.md`](docs/macros.md).
 
@@ -78,7 +89,7 @@ bdi plan                ← Claude lays out checked steps
 next                    ← approves the plan and runs one step, with evidence; repeat
 ```
 
-**Approving decisions.** In Propose mode (the default), Claude shows a decision card or a plan and waits. Reply `agreed` (or "yes", "go ahead") to accept the recommendation, or `agreed D-02` to pick another option. For a plan, `agreed` approves it without running anything, and `next` approves it and runs the first step. If your reply is unclear, Claude asks rather than guesses. If your choice isn't on the card, Claude says so and lists the options. A card or plan that's waiting lapses at your next macro (a few, such as `bdi status` and `bdi checkpoint`, leave it waiting), and is cancelled if the facts it relies on change.
+**Approving decisions.** In Propose mode (the default), Claude shows a decision card or a plan and waits. Reply `agreed` (or "yes", "go ahead") to accept the recommendation, or `agreed D-02` to pick another option. For a plan, `agreed` approves it without running anything, and an eligible `next` approves it and runs one step. Batch or Verified also accepts a valid `bdi run [n]` for the displayed plan. A qualified reply grants no approval. If your reply is unclear, Claude asks rather than guesses. If your choice isn't on the card, Claude says so and lists the options. An invalid request preserves the pending item. A superseding macro or material change to its supporting facts ends it. Status and recovery checkpoints preserve it.
 
 Type macros at the **start** of a message. `bdi plan`, `bdi-plan` and `/bdi-llm plan` all mean the same thing; `/bdi-llm` is the only slash command, so bdi-llm never clashes with built-in commands such as Claude Code's `/plan` or `/status`.
 
@@ -91,13 +102,15 @@ Type macros at the **start** of a message. `bdi plan`, `bdi-plan` and `/bdi-llm 
 | `agreed [Dn]` | Approve the decision card or plan that's waiting (or pick option `Dn`) |
 | `bdi plan` | Break the intention into Action / Verify / Bank steps |
 | `bdi step` or `next` | Do exactly one step, show the evidence, stop |
-| `bdi run n` | Do up to *n* steps, halting at the first failed check or new concern |
+| `bdi run [n]` | Batch or Verified only. Attempt up to the remaining limit. Auto continues supported repairs within authority. A required checkpoint or exhausted budget ends the run |
 | `bdi verify [fresh]` | Re-run the checks; `fresh` hands them to an independent sceptic |
-| `bdi reconsider` | Turn a failure into a belief, then repair the plan |
-| `bdi checkpoint [name]` | Bank the work: snapshot, checksums and, in a repo, a commit and tag |
+| `bdi reconsider` | Record the observed failure, check effects and repair within scope |
+| `bdi checkpoint [name]` | Record recovery or accepted status and evidence. A commit, tag or push needs explicit authority |
 | `bdi park`, `bdi status`, `bdi mode` | Defer an item · read-only summary · switch modes |
 
 Modes trade safety for speed. The default is **File · Propose · Manual**: state on disk, you ratify each commitment, one step per `next`. See §3 of the protocol for when to loosen the reins.
+
+**v0.6.2 execution.** This interim edition is Fixed only. It retains live campaign history without creating or importing reusable methods. Manual executes one operation. A new campaign starts with a default run limit of 20. For an older campaign lacking a finite limit, specify a count. A status request never clears Veto. Verified requires independent acceptance of the exact final candidate. A later mode switch cannot cancel a required review.
 
 ## What's in this repository
 
@@ -114,6 +127,8 @@ bdi-llm/
 │       ├── bdi_llm_ba.md        ← the one file to upload (generated from the kit's source files)
 │       ├── SmokeTest.md         ← a scripted self-test to paste into a chat
 │       └── Core/ · DomainPacks/ · ArtefactPacks/ · State/   ← the kit's source files
+├── tests/                       ← offline Python checks and simulated cases
+├── scripts/check-release.sh     ← check tracked outputs before rebuilding
 ├── scripts/build-skill.sh       ← regenerates and packages the skill
 ├── scripts/build-ba-kit.sh      ← regenerates the kit's upload file and checks it
 ├── CHANGELOG.md
@@ -121,7 +136,11 @@ bdi-llm/
 └── NOTICE
 ```
 
-The protocol is the source of truth. The Claude skill is generated from it, and the build script checks that the two copies match. bdi-llm BA is a variant with its own version number. Each of its files names the protocol version it follows, and its build script checks that they agree.
+## Checking a checkout
+
+Use Bash and Python 3.12. Run `bash scripts/check-release.sh` from the project root. It checks for drift **before** regeneration, then builds the two packages and runs the offline suite. See the [release and migration notes](docs/release-0.6.2.md).
+
+The protocol is the source of truth. Edit its Markdown and the launcher template as needed. Rebuild with `bash scripts/build-skill.sh`. Edit BA in the seven source files and run `bash scripts/build-ba-kit.sh`. Rebuild both when the protocol changes. Keep the generated reference, launcher and BA Markdown in Git. Attach the generated skill archive separately when authorised to release.
 
 ## References
 

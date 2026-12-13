@@ -3,3 +3,10 @@
 
 # Count Markdown in GitHub's language stats: the protocol and docs are the substance of this repo
 *.md linguist-detectable=true
+
+# Reproducible generated payloads and Unix scripts, including on Windows
+*.md text eol=lf
+*.in text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf

@@ -1,21 +1,23 @@
 <!-- SPDX-FileCopyrightText: 2026 Umberto Bonollo -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- bdi-llm variant: copilot/bdi_llm_ba · variant version 0.1.0 · basis: bdi_llm_protocol.md v0.6.1 -->
+<!-- bdi-llm variant: copilot/bdi_llm_ba · variant version 0.2.0 · basis: bdi_llm_protocol.md v0.6.2 -->
 
 # Business Requirements
 
-`BusinessRequirements.md` · bdi-llm BA 0.1.0 · Australian English
+`BusinessRequirements.md` · bdi-llm BA 0.2.0 · Australian English
 
-The layout of the primary artefact: a Business Requirements document for a software application. It holds high-level requirements, the user stories that deliver them, the business rules that govern them, and the acceptance criteria that prove them. The agent creates and changes it only through artefact steps (`AR-nnn`) in a ratified plan.
+The layout of the primary artefact: a Business Requirements document for a software application. It holds high-level requirements, the user stories that deliver them, the business rules that govern them, and the acceptance criteria that prove them. The agent creates and changes it only through artefact steps (`AR-nnn`) in a committed plan under the Engine dispatch gates.
 
 ## Writing Rules
 
 1. **One statement per item.** Each requirement, story, rule and criterion says one thing. Requirements use the opening words in the domain pack's Requirement Patterns.
 2. **Everything cites its support.** Every requirement and business rule names the beliefs it rests on (`B-nn`).
 3. **Confidence carries through.** An item resting on a Medium confidence belief is marked Assumption. An item that would rest on a Low confidence belief is not written: it becomes an Open Question.
-4. **Complete chains.** Every requirement has at least one user story, or a stated reason why not. Every user story has at least one acceptance criterion. Every business rule applies to at least one requirement or user story.
+4. **Complete chains.** Every requirement has at least one user story, or an authorised recorded reason why not. Every user story has at least one acceptance criterion. Every business rule applies to at least one requirement or user story.
 5. **Measurable criteria.** An acceptance criterion states an outcome that a named method can check. Words such as "fast", "easy" or "appropriate" need a measure.
 6. **Versions.** Status is Draft, Reviewed or Approved. An Approved version is never overwritten: a change produces a new version.
+7. **Approval.** A changed version starts as Draft with new revision and trace links. Preserve prior text and sign-off. Reviewed requires an actual review. Approved or Agreed requires an authorised decision for the exact item and revision. A task result, plan assent or quality check alone cannot supply it.
+8. **Scope.** Internal reversible drafting can be Low. Reassess use in decisions, changes to shared documents and publication separately. Carry evidence and source revisions. Label Medium assumptions and block unsupported claims.
 
 ## ID Conventions
 
@@ -90,4 +92,4 @@ By reference to the state: the Decisions (`DEC-nn`) this version relies on, and 
 
 ### 12. Traceability
 
-By reference to the state's Traceability table, which holds one row per chain from belief to evidence.
+By reference to the state's Traceability table, which holds one row per chain from belief to evidence. Check missing rows, orphan links and approved exceptions under the domain pack.

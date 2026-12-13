@@ -5,6 +5,12 @@
 
 There are three ways to run the BDI loop with Claude. All three use the same macros (see [`../docs/macros.md`](../docs/macros.md)).
 
+## Testing this candidate
+
+Use the generated local folder `claude/skills/bdi-llm/` or its archive `dist/bdi-llm.skill`. Public install instructions below can select a different version. Run `bash scripts/check-release.sh` at the repository root before testing. The launcher and complete reference must travel together. Check the installed version is **0.6.2** and the reference matches the local protocol.
+
+A live campaign starts on explicit request. A state file alone does not activate the launcher. New campaigns default to File, Propose and Manual. Use `bdi mode auto batch` followed by a valid bounded `bdi run 3` on an authorised plan to test unattended recovery in a disposable workspace. Checkpointing records state. Commits, tags and pushes each need explicit authority. See the [host checks](../docs/release-0.6.2.md).
+
 ## 1. Claude Code
 
 Tell Claude Code:
