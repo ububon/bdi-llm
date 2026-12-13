@@ -129,12 +129,14 @@ bdi-llm/
 │       ├── README.md            ← getting started with the kit
 │       ├── bdi_llm_ba.md        ← the one file to upload (generated from the kit's source files)
 │       ├── SmokeTest.md         ← a scripted self-test to paste into a chat
+│       ├── SmokeModes.md        ← short checks of the three modes, recovery and risk
 │       └── Core/ · DomainPacks/ · ArtefactPacks/ · State/   ← the kit's source files
 ├── tests/                       ← offline Python checks and simulated cases
 ├── scripts/smoke.py             ← quick offline checks (no install, no network)
 ├── scripts/check-release.sh     ← check tracked outputs before rebuilding
 ├── scripts/build-skill.sh       ← regenerates and packages the skill
 ├── scripts/build-ba-kit.sh      ← regenerates the kit's upload file and checks it
+├── .github/workflows/ci.yml     ← runs the same checks on GitHub for pushes and pull requests
 ├── CHANGELOG.md
 ├── LICENSE                      ← Apache 2.0
 └── NOTICE

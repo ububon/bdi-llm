@@ -5,7 +5,7 @@
 
 `SmokeTest.md` · bdi-llm BA 0.2.0 · Australian English
 
-A scripted self-test for bdi-llm BA. You paste one prompt into a chat. The assistant then runs one test step each time you type `next`, shows the reply the kit requires, checks that reply against the step's pass conditions, and reports PASS or FAIL. It takes about twenty-five minutes.
+A scripted self-test for bdi-llm BA. You paste one prompt into each of two new chats. The assistant then runs one test step each time you type `next`, shows the reply the kit requires, checks that reply against the step's pass conditions, and reports PASS or FAIL. It takes about twenty-five minutes.
 
 The project in the test is invented: a meeting-room booking app.
 

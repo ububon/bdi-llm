@@ -41,7 +41,7 @@ From the checkout root use Bash and Python 3.12. No third-party Python packages 
 bash scripts/check-release.sh
 ```
 
-For source changes, regenerate deliberately with `bash scripts/build-skill.sh` and `bash scripts/build-ba-kit.sh` first. Then run the check again and inspect the diff. A clean clone may omit `dist/`. The skill check validates the archive when present and `--check-package` requires it.
+For source changes, regenerate deliberately with `bash scripts/build-skill.sh` and `bash scripts/build-ba-kit.sh` first. Then run the check again and inspect the diff. A clean clone may omit `dist/`. The skill check validates the archive when present and `--check-package` requires it. A `dist/` folder left from building another version fails the check with `missing or stale dist/bdi-llm.skill`. Delete `dist/` or rebuild before checking.
 
 - `tests/test_tables.py` reads ordered guards from the actual Markdown, compares every Boolean input to separate expectations and checks row coverage. These inputs include combinations that cannot arise in normal operation.
 - `tests/test_protocol.py` and `tests/test_recovery.py` cover scope, verification, recovery, file identity, contract wording and interruption fixtures.
