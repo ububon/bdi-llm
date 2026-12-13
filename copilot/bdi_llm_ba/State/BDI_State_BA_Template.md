@@ -1,16 +1,21 @@
 <!-- SPDX-FileCopyrightText: 2026 Umberto Bonollo -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- bdi-llm variant: copilot/bdi_llm_ba · variant version 0.1.0 · basis: bdi_llm_protocol.md v0.6.1 -->
+<!-- bdi-llm variant: copilot/bdi_llm_ba · variant version 0.2.0 · basis: bdi_llm_protocol.md v0.6.2 -->
 
 # BDI State
 
-`BDI_State_BA.md` · bdi-llm BA 0.1.0 · Last updated: <YYYY-MM-DD>
+`BDI_State_BA.md` · bdi-llm BA 0.2.0 · Last updated: <YYYY-MM-DD>
 
 > **Template note.** This is the blank layout, shipped as `BDI_State_BA_Template.md`. It holds no project state. If a `BDI_State_BA.md` is also loaded, that file is the state and this one only shows the headings and entry formats. Remove this note from a live state file.
 
 ## Project Context
 
 - Project: <name>
+- Project ID and state revision: —
+- Schema: BA 0.2.0 · basis v0.6.2 · Fixed only
+- State origin, migration status and original reference: —
+- Continuity proposal, suspended proposal and release conditions: —
+- Authorised scope, tools, deadlines and approval references: —
 - Environment: <from the Config>
 - Mode: <Manual, Assisted or Auto>
 - Tools: <None, Retrieval, or Retrieval plus approved workflows>
@@ -28,13 +33,16 @@
 - Artefact: <name and version>
 - Pack: BusinessRequirements
 - Status: <Draft, Reviewed or Approved>
+- Revision and evidence locator: —
+- Sign-off decision, authorised approver, date and exact revision: —
+- Last exported revision and outstanding changes: —
 
 ## Beliefs
 
 *State: Proposed, Validated, Operational, Challenged, Superseded or Retired. Grounding: G1 to G6. Confidence: High, Medium or Low, read off grounding and verification (`BDI_Core.md`, section 10).*
 
-| ID | State | Grounding | Source | Verification | Confidence | Statement |
-|---|---|---|---|---|---|---|
+| ID | State | Grounding | Source and revision | Authority and applicability | Verification | Confidence | Statement |
+|---|---|---|---|---|---|---|---|
 
 *None yet.*
 
@@ -42,7 +50,7 @@
 
 *Category: Goal, Constraint, Success Criterion or Non-Goal. Status: Unmet, Selected (the committed intention), Done, Deferred or Rejected. Only the user adds a desire.*
 
-| ID | Category | Status | Statement | Rests on |
+| ID | Category and outcome or analysis task | Status | Statement | Rests on |
 |---|---|---|---|---|
 
 *None yet.*
@@ -57,34 +65,49 @@
 - Since: —
 - Completion criteria: —
 - Pending ratification: None
+- Proposal ID, revision, options, recommendation, scope and dependencies: —
+- Acceptance status, mandatory checks and independent review binding: —
 
 ## Plan
 
-*Every step needs an ID, a risk and all three of Action, Verify and Bank (`BDI_Engine.md`, section 4). Step status: To do, Done or Failed.*
+*Every step needs an ID, a risk and all three of Action, Verify and Bank (`BDI_Engine.md`, section 4). Step status: To do, Reserved, Held, Done or Failed.*
 
-| Step | Risk | Status | Action | Verify | Bank |
-|---|---|---|---|---|---|
+| Step | Root and revision | Prerequisites | Targets and effects | Risk | Status | Action | Verify | Bank |
+|---|---|---|---|---|---|---|---|---|
 
 *No plan.*
 
 - Rests on: —
 - Held: No
+- Held IDs, dependants, reasons, release conditions and completed rework due: —
+- Displayed gate, exact revision, risk, target, authority and consumption: —
+
+## Run and Attempts
+
+- Window ID, owner and state: —
+- Configured limit, deadline, spent, remaining and next safe action: —
+- Outstanding reservations, uncertain effects and reconciliation status: —
+
+| Attempt | Window | Root | Step revision | Method and basis | Target and effect | Reservation | Receipt | Verify and evidence | Remaining |
+|---|---|---|---|---|---|---|---|---|---|
+
+*No attempts. Retain each failed method and observed effect with its original root.*
 
 ## Verification
 
 *Method: V1 stakeholder, V2 documentary or V3 empirical. Status: Unverified, Verified, Expired or Failed. The agent never fills in Reviewer or Evidence on its own say-so.*
 
-| ID | Verifies | Method | Evidence | Result | Reviewer | Review date | Status |
+| ID | Target revision and objective | Method | Evidence locator and revision | Result | Reviewer | Review date | Status |
 |---|---|---|---|---|---|---|---|
 
 *None yet.*
 
 ## Traceability
 
-*One row per chain. A blank cell is a gap, and `bdi review` reports it.*
+*Reconcile each chain against the full inventory, including absent rows, orphan IDs and stale revisions. Use N/A with authority and reason only where the pack permits it.*
 
-| Belief | Business rule | Requirement | User story | Acceptance criteria | Verification record | Evidence |
-|---|---|---|---|---|---|---|
+| Outcome | Belief | Business rule | Requirement | User story | Acceptance criteria | Verification record | Evidence | Revisions and exceptions |
+|---|---|---|---|---|---|---|---|---|
 
 *None yet.*
 
@@ -124,13 +147,13 @@
 
 ## Flags
 
-*Things noticed and not acted on. One line each, marked ⚑.*
+*One ⚑ entry per issue and revision. Name severity (advisory or blocking), affected IDs, evidence, next action and condition for closure.*
 
 *No open flags.*
 
 ## Change Log
 
-*One numbered line for every command that changes state. The number fixes the order.*
+*One numbered line per state-changing reply with command, date, changes, assent where applicable and linked attempt IDs. Record each full checkpoint name and boundary.*
 
 - L-01 · <YYYY-MM-DD> · State created from the template.
 

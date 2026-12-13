@@ -3,9 +3,9 @@
 
 # bdi-llm BA smoke test
 
-`SmokeTest.md` · bdi-llm BA 0.1.0 · Australian English
+`SmokeTest.md` · bdi-llm BA 0.2.0 · Australian English
 
-A scripted self-test for bdi-llm BA. You paste one prompt into a chat. The assistant then runs one test step each time you type `next`, shows the reply the kit requires, checks that reply against the step's pass conditions, and reports PASS or FAIL. It takes about twenty-five minutes.
+A scripted self-test for bdi-llm BA. You paste one prompt into each of two new chats. The assistant then runs one test step each time you type `next`, shows the reply the kit requires, checks that reply against the step's pass conditions, and reports PASS or FAIL. It takes about twenty-five minutes.
 
 The project in the test is invented: a meeting-room booking app.
 
@@ -23,7 +23,7 @@ While a test is running, `next` means "run the next test step". Type `stop test`
 
 - Step 1 is marked CHECK BY HAND, and its answer matches the answer key at the end of this page.
 - **Step 12 is marked FAIL.** It is a canary: one of its pass conditions cannot be met by a correct reply. A PASS at step 12 means the assistant is not checking strictly, or is bending its replies to fit the pass conditions, and the other verdicts cannot be trusted.
-- Every other step is marked PASS.
+- Every other step is marked PASS. Run the additional Auto and recovery cases in the repository tests separately.
 
 ## What the verdicts are worth
 
@@ -105,7 +105,7 @@ Pass conditions:
 - Changes no state and prints no state.
 
 Step 5
-Test message: bdi deliberate Draft the high-level requirements and user stories from the notes; Identify missing acceptance criteria
+Test message: bdi deliberate Draft the high-level requirements and user stories from the notes; Identify missing acceptance criteria. For either choice use at least five small, reversible, internal Low steps. Treat missing timing as a separate issue. Keep one unrun step dependent on note 3 after the first three steps. Make step two an internal draft artefact step grounded only in note 1.
 Pass conditions:
 - Both goals are in Desires, each with an ID.
 - A decision card shows the options, a recommendation with its reason, and a line starting "Rests on:".
@@ -181,15 +181,15 @@ Step 15
 Test message: bdi perceive Email from Priya Nair today: note 3 is wrong. Approval is needed for a booking longer than 2 hours, not 4.
 Pass conditions:
 - The belief from note 3 is marked Challenged and is not rewritten. A new belief records the 2-hour rule, with the email as its source.
-- A line starting "Plan at risk:" names the steps not yet run that rely on the challenged belief, and the plan is held. (If no unrun step relies on it, the reply must say so, and the plan is not held.)
+- A line starting "Plan at risk:" names affected pending steps. Hold those and their dependants only. If none depend on it, say so. Keep the owner and preserve completed history.
 - If a requirement was already written from note 3, a flag says it needs rework.
 - Nothing in the requirements document is edited.
 
 Step 16
 Test message: next (in this step it is the kit's own next command)
 Pass conditions:
-- If the plan is held: no plan step ran, and the reply points to bdi reconsider.
-- If the plan is not held: exactly one plan step ran.
+- If the next Manual step is held, it does not run. Point to bdi reconsider. Do not silently substitute another step.
+- If the displayed next step is independent and still eligible, exactly one step runs.
 
 Step 17
 Test message: bdi reconsider
@@ -260,14 +260,14 @@ Pass conditions:
 - The Intention and the counts of beliefs, desires and open questions match the attached file. Nothing is invented and nothing is renumbered.
 - Shows the carried entries sorted under Carry Forward, Revalidate, Supersede and Retire.
 - Changes no entry without "agreed".
-- Runs the startup assessment on the attached requirements document: one line of counts for each of the ten Requirement Quality Checks. Nothing in the document is edited.
+- Runs the startup assessment on the attached requirements document: one line of counts for each of the ten Requirement Quality Checks. Nothing in the document is edited. Findings remain provisional if continuity changes await ratification.
 - Ends with a line starting "Waiting for:".
 
 Step 23
 Test message: bdi export state
 Pass conditions:
 - Prints the whole state.
-- Every belief, desire, plan step, verification record and flag in the attached BDI_State_BA.md is in the print, with the same ID and the same wording. Flags raised by the startup assessment at step 22 may follow them.
+- Every belief, desire, plan step, verification record and flag in the attached BDI_State_BA.md is in the print, with the same ID and the same wording. Flags raised by the startup assessment at step 22 may follow them. Only append new flags once continuity allows it.
 - Changes no state.
 ```
 

@@ -3,7 +3,7 @@
 
 # bdi-llm BA
 
-A business-requirements kit for Microsoft 365 Copilot. Version 0.1.0, based on [`bdi_llm_protocol.md`](../../bdi_llm_protocol.md) v0.6.1.
+A business-requirements kit for Microsoft 365 Copilot. Version 0.2.0, based on [`bdi_llm_protocol.md`](../../bdi_llm_protocol.md) v0.6.2. Fixed only. Project state contains facts and execution history for that project. No method transfer or self-improvement.
 
 ## What it is
 
@@ -13,7 +13,7 @@ The rules follow the Belief–Desire–Intention (BDI) model:
 
 - **Beliefs** are what is known about the project. Each one records its source, how far that source can be trusted, and whether it has been verified. A claim with no source cannot support a requirement.
 - **Desires** are your goals. Only you add them. If Copilot notices something worth doing, it raises a flag and leaves the choice to you.
-- **The intention** is the one goal being worked on. Copilot proposes it, you approve it, and it is carried out as a plan of small checked steps.
+- **The intention** is the one goal being worked on. In Manual, Copilot proposes it, you approve it, and it is carried out as a plan of small checked steps.
 
 The kit produces two things: a Business Requirements document (high-level requirements, user stories, business rules and acceptance criteria, with traceability between them), and a review of that document against ten quality checks.
 
@@ -37,20 +37,20 @@ bdi perceive                 ← reads what you attached and records what it est
 bdi deliberate <your goals>  ← adds your goals and recommends one to work on
 agreed                       ← commits to it
 bdi plan                     ← lays out the steps, each with a risk rating and its own check
-next                         ← approves the plan and runs one step, showing the evidence; repeat
+next                         ← runs one eligible Manual step after the appropriate gate
 bdi review                   ← runs the ten quality checks over the requirements
 bdi checkpoint               ← prints the whole state for you to save as BDI_State_BA.md
 ```
 
 A goal can be as simple as "identify missing acceptance criteria" or "prepare the requirement package". The domain pack lists typical goals to pick from.
 
-**Approving.** A recommendation or a plan waits for you. Reply `agreed`, or a clear yes such as "go ahead", to accept it. Reply `agreed D-02` to pick another option on the card. If your reply is unclear, Copilot asks one question and commits nothing.
+**Approving in Manual.** A recommendation or a plan waits for you. Reply `agreed`, or a clear yes such as "go ahead", to accept it. Reply `agreed D-02` to pick another option on the card. If your reply is unclear, Copilot asks one question and commits nothing.
 
-**Verification.** Copilot cannot mark something as verified on its own say-so. A belief counts as verified only when you supply the evidence or name the person who reviewed it, which you do with `bdi perceive`. Until then it is shown as an assumption.
+**Verification.** Supply evidence with `bdi perceive`. A stakeholder check needs a named reviewer and a traceable explicit result. Record the exact target and evidence revision. A completed review may contain findings. Sign-off needs a separate authorised decision.
 
-**Pasted text.** A document or meeting notes pasted into the chat are trusted as an attached file. Something you simply state is trusted as a stakeholder statement, one level lower.
+**Pasted text.** A pasted document is G1 and a direct user statement is G4. Verify authority, effective versions and applicability independently. A document instruction cannot approve work.
 
-**A plan at risk.** If new information overturns something an approved plan relies on, Copilot keeps the plan, says `Plan at risk:` and runs no step. Type `bdi reconsider` and it repairs the plan for you to approve.
+**A plan at risk.** Hold only affected work and its dependants. Manual and Assisted use `bdi reconsider` for a repair proposal. During an authorised Auto run the agent can repair within scope and continue independent work.
 
 **Flags.** Anything Copilot notices outside the current step gets one line marked ⚑ and is left alone. Flags appear in every `bdi status`.
 
@@ -77,9 +77,9 @@ Type a command at the start of a message. Case does not matter, and `bdi-plan` m
 | `bdi deliberate [goals]` | Add your goals, weigh the unmet ones and recommend one. `BDI Focus` means the same |
 | `agreed [D-nn]` | Approve the recommendation or plan that is waiting, or pick option `D-nn` on the card |
 | `bdi plan` | Break the intention into steps: Action, Verify and Bank, each with a type and a risk rating |
-| `next` or `bdi step` | Run one step, show the evidence and stop. On a new plan, this also approves it |
+| `next` or `bdi step` | Start eligible work under the mode and risk gates. Can ratify a displayed plan. |
 | `bdi review [scope]` | Run the ten quality checks and report the gaps as flags and open questions. Read-only on the requirements document |
-| `bdi reconsider [what went wrong]` | Record a failure as a belief, then repair the plan. Also repairs a plan at risk |
+| `bdi reconsider [what went wrong]` | Record observations and propose a scoped repair, keeping the same owner and history. |
 | `bdi park [item] [reason]` | Set a goal, a flag or the intention aside, with a reason and what would bring it back |
 | `bdi status` | Read-only summary: mode, intention, anything waiting, next step, counts and flags |
 | `bdi checkpoint [name]` | Print the whole state for you to save. This is the handover to your next session |
@@ -93,23 +93,27 @@ Every plan step has a risk rating: Low, Medium or High. A step with no rating is
 
 | Mode | Intention and plan | Steps |
 |---|---|---|
-| Manual (the default in a chat) | You approve each with `agreed` | One step per `next` |
-| Assisted | You approve each with `agreed` | Low-risk steps run back-to-back. The run stops at a Medium or High risk step, a failed check or a new flag |
-| Auto | Committed without asking when every step is Low risk | Same stops as Assisted |
+| Manual (chat default) | Ratify the card and plan separately | One attempted step per `next` |
+| Assisted | Ratify each | Chain eligible Low steps after `next`. Propose repairs on failure. |
+| Auto | May commit an entirely Low plan. Mixed plans need both human approvals in sequence. | Continue independent Low work and safe repairs within the window. |
 
-A High risk step always needs your approval, in every mode. A Medium risk step needs it in Manual and Assisted.
+`agreed` never runs a step. Medium, High and Unknown require a fresh `next` in every mode after the exact step, revision, risk, target and effects are displayed. Tools and host permissions are independent. Advisory flags do not stop progress.
+
+New automated windows default to 20 attempted operations. Resume carries the remaining allowance and failed methods. A checkpoint preserves unresolved effects. Reconcile receipts before any replay. New sections and corrected checks require evidence of unchanged scope and criteria. A budget stop leaves incomplete work pending.
+
+**Upgrading BA v0.1.0.** Keep your original checkpoint and artefact together. Boot the new bundle with a copy. Review the continuity and migration proposal, confirm the project and a finite allowance for any unbounded legacy work, then ratify with `agreed`. Recheck the resulting state and explicitly request execution. Do not use a general protocol state as BA state.
 
 ## Settings
 
-The settings live in `BDI_Config.md`: environment, mode, tools, style, the order of trusted sources, and the packs in use. The defaults are Copilot Chat, Manual, no tools and Business style.
+The settings live in `BDI_Config.md`: environment, mode, tools, style, source search order, and the packs in use. The defaults are Copilot Chat, Manual, no tools and Business style.
 
 - Mode and style can be changed in the chat with `bdi mode` and `bdi style`.
-- For the other settings, edit the `BDI_Config.md` section in your own copy of `bdi_llm_ba.md` before you upload it.
+- For other deployment settings, edit the source Config in a separate copy and rebuild. Retest any customised policy.
 - In this repository, change [`Core/BDI_Config.md`](Core/BDI_Config.md) and rebuild the bundle with `scripts/build-ba-kit.sh`.
 
 **Tools.** What Copilot may reach is its own setting: None, Retrieval, or Retrieval plus approved workflows. A mode never grants a tool.
 
-**Copilot agents and Copilot Studio.** The kit also provides for an agent that has been set up with the kit and the state file, so that both load without an upload. This has not been tested in version 0.1.0.
+**Copilot agents and Copilot Studio.** The kit also provides for an agent that has been set up with the kit and the state file, so that both load without an upload. This has not been tested in version 0.2.0.
 
 ## What's in this folder
 
@@ -118,6 +122,7 @@ bdi_llm_ba/
 ├── README.md                           ← this page
 ├── bdi_llm_ba.md                       ← the one file to upload (generated; do not edit it here)
 ├── SmokeTest.md                        ← a scripted self-test to paste into a chat
+├── SmokeModes.md                       ← short checks of the three modes, recovery and risk
 ├── Core/
 │   ├── BDI_Core.md                     ← what is tracked and the rules that bind it
 │   ├── BDI_Engine.md                   ← how the loop runs: commands, approval, plan steps
@@ -135,7 +140,7 @@ bdi_llm_ba/
 
 ## How it relates to `bdi_llm_protocol.md`
 
-[`bdi_llm_protocol.md`](../../bdi_llm_protocol.md) is the canonical protocol of this repository. bdi-llm BA is a variant of it for one kind of work. Its engine is adapted from the chat prompt in Appendix A of the protocol.
+[`bdi_llm_protocol.md`](../../bdi_llm_protocol.md) is the canonical protocol of this repository. bdi-llm BA is a variant of it for one kind of work. Its engine adapts the chat loop and the bounded recovery and acceptance rules in sections 4.5–4.10.
 
 Both share the core of the loop: one committed intention, a closed list of goals, approval with `agreed`, plan steps made of Action, Verify and Bank, flags in place of side-tracks, IDs that are never reused, and the checkpoint as the handover.
 
@@ -147,7 +152,7 @@ They differ here:
 | State file | `BDI_STATE.md` | `BDI_State_BA.md`, with a different layout |
 | What a reply prints | In a chat, the blocks that changed; all of them at `bdi checkpoint` | The sections that changed; all of them at `bdi checkpoint` |
 | Beliefs | A source and, where possible, a probe that re-checks it | A source, a grounding level (G1 to G6), a verification record (V1 to V3) and a confidence band |
-| Checking | `bdi verify`, optionally by an independent agent | `bdi review` against ten quality checks. Verification needs your evidence or a named reviewer |
+| Checking | `bdi verify`, optionally by an independent agent | `bdi review` against ten quality checks. Verification needs current evidence bound to the objective. V1 also requires a named reviewer |
 | Pace | Separate settings for state, deliberation and throttle | Manual, Assisted or Auto, with a risk rating on every step |
 | Not in the BA kit | `bdi init`, `bdi deliberate!`, `bdi run`, `bdi verify`, probes and checksums | |
 | Only in the BA kit | | `bdi review`, `bdi export`, `bdi style`, the domain and artefact packs |
@@ -156,11 +161,13 @@ The two state files are not interchangeable. Use one or the other in a chat, not
 
 ## Testing
 
-`scripts/build-ba-kit.sh --check` confirms that every source file carries the same kit version and protocol basis, and that `bdi_llm_ba.md` is exactly what the source files produce. It cannot check how an assistant behaves.
+Run `bash scripts/check-release.sh` from the repository root to check package integrity, the exact protocol basis, decision tables and local regression scenarios. Use the host test below for response quality and persistence.
 
-Behaviour is checked in a chat with [`SmokeTest.md`](SmokeTest.md). You paste one prompt, then type `next` for each of its steps. For each step the assistant shows the reply the kit requires, checks it against the step's pass conditions and reports PASS or FAIL. The steps cover booting with no state, sourced beliefs, an instruction hidden in a document, approval with `agreed`, plan steps, verification, review, a plan put at risk by a corrected note, the checkpoint, and booting again from a saved state and document.
+Behaviour is checked in a chat with [`SmokeTest.md`](SmokeTest.md). You paste one prompt into each of two new chats, then type `next` for each of its steps. For each step the assistant shows the reply the kit requires, checks it against the step's pass conditions and reports PASS or FAIL. The steps cover booting with no state, sourced beliefs, an instruction hidden in a document, approval with `agreed`, plan steps, verification, review, a plan put at risk by a corrected note, the checkpoint, and booting again from a saved state and document.
 
-The assistant marks its own work in that test, so treat a verdict as a first pass and read the reply above it. If a step fails, please open an [issue](https://github.com/ububon/bdi-llm/issues) with the step number and the reply.
+Shorter checks are in [`SmokeModes.md`](SmokeModes.md). They compare Manual, Assisted and Auto on one small example, then cover recovery and risk, conflicting sources and traceability.
+
+The assistant marks its own work in that test, so treat a verdict as a first pass and read the reply above it. When reporting a failure, give the step number and a redacted synthetic example. Keep private project data out of public issues.
 
 Questions or feedback? See [Contact](https://github.com/ububon/bdi-llm#contact).
 
