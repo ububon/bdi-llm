@@ -9,7 +9,7 @@ bdi-llm BA, the Copilot variant in `copilot/bdi_llm_ba/`, has its own version nu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.6.2] - Unreleased
+## [0.6.2] - 2026-12-14
 
 - Support bounded in-scope Auto repairs, equivalent Verify corrections and independent work during a local hold.
 - Keep original obligations, required reviews, authority, remaining allowance and operation IDs through recovery.
@@ -20,7 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Generate a short Claude launcher and byte-matched protocol reference. Check the exact reproducible two-file archive, including its version and contents.
 - Add offline tests, pre-build drift checks and a read-only GitHub Actions job. See the [migration and release checks](docs/release-0.6.2.md).
 
-## [bdi-llm BA 0.2.0] - Unreleased
+## [bdi-llm BA 0.2.0] - 2026-12-14
 
 Based on protocol 0.6.2, Fixed only.
 
@@ -129,6 +129,7 @@ First public release.
 - **Deployment guide** for Claude Code, Git/GitHub and VS Code, plus a boot-kit for moving between sessions, a recovery drill, a Chat-mode prompt for any LLM (Appendix A) and a ten-turn worked example (Appendix B).
 - **The `bdi-llm` skill** (`claude/skills/bdi-llm/`, released as `bdi-llm.skill`). It is compiled from the protocol and carries the full rulebook and the state template. In Claude Code it gives the single slash command `/bdi-llm`.
 
+[0.6.2]: https://github.com/ububon/bdi-llm/releases/tag/v0.6.2
 [0.6.1]: https://github.com/ububon/bdi-llm/releases/tag/v0.6.1
 [0.6.0]: https://github.com/ububon/bdi-llm/releases/tag/v0.6.0
 [0.5.0]: https://github.com/ububon/bdi-llm/releases/tag/v0.5.0
