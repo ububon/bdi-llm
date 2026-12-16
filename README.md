@@ -269,11 +269,11 @@ Consider four campaigns.
 
 In Campaign B, two fields look almost identical. A product code is `00125` and the quantity in stock is `125`. A developer suggests converting every field to text. The tech lead asks, **“Which fields are identifiers, and which ones do we need to add up?”**
 
-With permission, the warehouse team can reuse the shop team's method. It tests that `00125` arrives intact. For the quantity, it checks that adding one unit to `125` gives `126`. This is **cross-campaign learning**.
+The warehouse project starts with `bdi init` over the shop project's state. The shop project used Learning, so by default the new project keeps Learning on and the shop team's eligible lessons come across, each one unconfirmed. The warehouse team can now reuse the shop team's method. It tests that `00125` arrives intact. For the quantity, it checks that adding one unit to `125` gives `126`. This is **cross-campaign learning**. To start clean instead, set `transfer_scope=local` in the shop project's CONFIG before `bdi init`, and nothing is carried.
 
 ```mermaid
 flowchart TD
-    A["A. Online shop"] --> P{"May A export and B import?"}
+    A["A. Online shop"] --> P{"Do lessons carry? Yes unless transfer_scope is local"}
     P -->|No| S["Continue with the ordinary plan"]
     P -->|Yes| E{"Can B verify the source?"}
     E -->|No| H["Set the lesson aside"]
@@ -287,7 +287,7 @@ flowchart TD
 
 Three checks govern what the warehouse team can use.
 
-1. **Permission.** The shop must allow export and the warehouse must allow import. Enabling Learning alone grants neither permission. Goals, tasks, private data, assumptions and approvals stay with the original project.
+1. **Permission.** Carrying at `bdi init` is the default, and `transfer_scope=local` switches it off. A lesson whose own scope is local stays behind. For any other transfer, the shop must allow export and the warehouse must allow import, and enabling Learning alone grants neither permission. Goals, tasks, private data, assumptions and approvals stay with the original project. A carried lesson gives advice and grants no approval.
 2. **Evidence.** Transfer only the permitted method, its original campaign and evidence identifiers, and an authorised summary or reference. If the origin can't be verified, set the lesson aside and continue safe, authorised work.
 3. **Applicability.** Check the new requirements, exceptions and actual output. An eligible import starts at **2** in the warehouse. The shop's score of **3** stays in the shop. The warehouse team checks the method on its own data before awarding any credit.
 
@@ -342,7 +342,7 @@ In the [first session](#your-first-session) from Part I, insert `bdi mode learni
 | `bdi park M1` | In Learning, retire lesson `M1`. You can add a reason, for example `bdi park M1 The file format has changed`. |
 | `bdi mode fixed` | Stop using and updating lessons. Keep the existing records intact. The aliases are `e1` and `still`. |
 
-A campaign with no Learning setting defaults to Fixed. You can enable Learning for a new campaign yourself or through a standing transfer policy you've explicitly authorised. When you re-enable Learning, the agent checks whether earlier evidence still holds. Work done while Learning was off earns no retrospective credit.
+A campaign with no Learning setting defaults to Fixed. A new campaign started with `bdi init` over a Learning state keeps Learning on unless `transfer_scope` is `local`. In any other new campaign, you enable Learning yourself or through a standing transfer policy you've explicitly authorised. When you re-enable Learning, the agent checks whether earlier evidence still holds. Work done while Learning was off earns no retrospective credit.
 
 ### Is the language model itself learning?
 

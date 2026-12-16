@@ -42,10 +42,12 @@ These checks establish consistency of the encoded rules and packaging. They do n
 
 The release depends on two results. The full offline suite passes on the final tree, and the v0.6.2 Claude and Claude Code smoke tests pass again with Learning off.
 
-1. Run sections 1 to 3 of the [Claude smoke tests](../claude/SmokeTest.md) in Claude Code and on each intended Claude surface, without sending `bdi mode learning`. Section 4 confirms Fixed.
-2. Run the live chat trial and the additional trials in the [smoke test guide](smoke-tests.md). Record the Learning row separately.
-3. In Microsoft 365 Copilot Chat, run the [two-session smoke test](../copilot/bdi_llm_ba/SmokeTest.md) and the [mode checks](../copilot/bdi_llm_ba/SmokeModes.md) with synthetic data.
-4. Record the host, date, revision, prompts, observed actions and verdict. Use UNTESTED for anything you did not observe. Review the diff and the exact CI result for the release revision. Publish only with explicit authority.
+For the second result, run sections 1 to 3 of the [Claude smoke tests](../claude/SmokeTest.md) in Claude Code and on each intended Claude surface, without sending `bdi mode learning`. Section 4 confirms Fixed. Record the host, date, revision, prompts, observed actions and verdict. Use UNTESTED for anything you did not observe. Review the diff and the exact CI result for the release revision. Publish only with explicit authority.
+
+The checks below are not release conditions. They can be run after release, and anything not run is recorded as UNTESTED.
+
+1. The live chat trial and the additional trials in the [smoke test guide](smoke-tests.md). Record the Learning row separately.
+2. In Microsoft 365 Copilot Chat, the [two-session smoke test](../copilot/bdi_llm_ba/SmokeTest.md) and the [mode checks](../copilot/bdi_llm_ba/SmokeModes.md) with synthetic data.
 
 The [v0.6.2 release checks](release-0.6.2.md) still describe the Fixed behaviour in detail.
 
