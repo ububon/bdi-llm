@@ -1,10 +1,10 @@
 <!-- SPDX-FileCopyrightText: 2026 Umberto Bonollo -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- bdi-llm variant: copilot/bdi_llm_ba · variant version 0.2.0 · basis: bdi_llm_protocol.md v0.6.2 -->
+<!-- bdi-llm variant: copilot/bdi_llm_ba · variant version 0.3.0 · basis: bdi_llm_protocol.md v0.8.0 -->
 
 # Business Requirements Review
 
-`BusinessRequirementsReview.md` · bdi-llm BA 0.2.0 · Australian English
+`BusinessRequirementsReview.md` · bdi-llm BA 0.3.0 · Australian English
 
 The layout of the review that `bdi review` produces for a Business Requirements artefact. The review is read-only: every gap it finds becomes a flag, an Open Question or an open Decision, and nothing in the artefact is changed. Each section reports counts and names the items by ID. The check numbers refer to the Requirement Quality Checks in the domain pack.
 

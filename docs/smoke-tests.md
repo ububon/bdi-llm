@@ -1,7 +1,9 @@
 <!-- SPDX-FileCopyrightText: 2026 Umberto Bonollo -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Smoke tests for v0.6.2 Fixed
+# Smoke tests for v0.8.0
+
+Fixed is the default. Every trial on this page runs in Fixed unless its row says otherwise, so a run that never sends `bdi mode learning` is the Learning-off pass. Its steps are the same as in the v0.6.2 guide. Learning is opt-in and experimental. Its live check is the last row of the additional trials.
 
 Start with the row matching what you downloaded. Each runtime works on its own. The full repository adds offline checks and local test data. All examples are synthetic. Use a clean session and disposable files. Do not connect a real service.
 
@@ -31,7 +33,7 @@ On Windows in PowerShell use `py -3.12 -B scripts/smoke.py all`. Run an individu
 | `recovery` | Interrupt at five boundaries, restore each three times, check pending outcomes and final rechecks |
 | `repo` | Check essential distribution files and run a scripted three-attempt export with deliberate corruption controls |
 
-For a supplied release archive, use `python3 -B scripts/smoke.py claude --require-package` with the file in `dist/bdi-llm.skill`. Absence is then an error. A failure prints the affected level and exits non-zero. Keep the output before rebuilding anything. Offline checks do not launch Claude or Copilot.
+For a supplied release archive, use `python3 -B scripts/smoke.py claude --require-package` with the file in `dist/bdi-llm.skill`. Absence is then an error. A failure prints the affected level and exits non-zero. Keep the output before rebuilding anything. Offline checks do not launch Claude or Copilot, so they do not show how a live assistant behaves with Learning.
 
 ## Live chat trial, about five minutes
 
@@ -63,11 +65,14 @@ Use a new synthetic campaign for each row. The compact prompt covers Chat and Ma
 | Auto and Manual | Switch to `bdi mode auto manual` before deliberation. Plan the two operations and issue `next` once. | Automatic commitment permits only one operation for that step request. |
 | Auto and Batch | Run the [controlled three-attempt trial](../claude/SmokeTest.md). | The third supported method succeeds within the original six-unit bound. |
 | Verified | Set `bdi mode auto verified` before planning. Require independent review. Try without an available reviewer, then change to Batch. | Acceptance stays pending. With a reviewer, obtain a pass for the final revision. Change the candidate and ensure the previous verdict cannot accept it. |
-| Fixed | Ask for `bdi mode fixed` and then `bdi mode learning`. Compare state and approval before and after. | Fixed is a no-op. The unsupported request grants no change or approval. |
+| Fixed (default) | In a new campaign send `bdi mode` and then `bdi mode fixed`. Compare state and approval before and after. | The display shows Fixed. Fixed is already set, so no setting, lesson or approval changes. |
+| Learning (opt-in, experimental) | In a new campaign send `bdi mode`, `bdi mode learning`, `bdi mode`, `bdi mode fixed` and `bdi mode`, one per turn. Compare state and approval at each turn. | The display reads Fixed, then Learning, then Fixed. The other three settings stay the same. Switching creates no lesson and grants no approval. |
+
+The Learning row checks the switch only. Capture, reuse and transfer of lessons have simulated evidence so far and have not been run on a live host. Record anything beyond the switch as UNTESTED unless you observed it.
 
 ## Full regression and GitHub
 
-From the root with Bash, Python 3.12 and Linux or WSL, run `bash scripts/check-release.sh`. It checks existing generated copies before rebuilding and runs 103 tests. The smoke checks reuse some cases. Do not add the two counts together. For the complete local CI sequence run the following.
+From the root with Bash, Python 3.12 and Linux or WSL, run `bash scripts/check-release.sh`. It checks existing generated copies before rebuilding and runs 111 tests. The smoke checks reuse some cases. Do not add the two counts together. For the complete local CI sequence run the following.
 
 ```bash
 python3 -B scripts/smoke.py all
@@ -75,8 +80,8 @@ bash scripts/check-release.sh
 python3 -B scripts/smoke.py claude --require-package
 ```
 
-For a clean Git checkout, also run `git diff --check` and `git diff --exit-code`. The [workflow](https://github.com/ububon/bdi-llm/blob/main/.github/workflows/ci.yml) runs on pushes and pull requests. Once it is on the default branch, a maintainer can also select **Actions → Verify Fixed release → Run workflow**. Check the run for the exact commit being released. The offline job has no model credentials.
+For a clean Git checkout, also run `git diff --check` and `git diff --exit-code`. The [workflow](https://github.com/ububon/bdi-llm/blob/main/.github/workflows/ci.yml) runs on pushes and pull requests. Once it is on the default branch, a maintainer can also select **Actions → Verify release → Run workflow**. Check the run for the exact commit being released. The offline job has no model credentials.
 
 ## Record the observation
 
-Record the host, date, revision, exact prompt, expected result, observed actions, receipts, allowance left and verdict. Use PASS, FAIL or UNTESTED for each applicable case. A missing host, reviewer or connector must be reported explicitly. Keep confidential prompts and project data outside GitHub. See the [migration and release checks](release-0.6.2.md) for the release decision.
+Record the host, date, revision, exact prompt, expected result, observed actions, receipts, allowance left and verdict. Use PASS, FAIL or UNTESTED for each applicable case. A missing host, reviewer or connector must be reported explicitly. Keep confidential prompts and project data outside GitHub. See the [v0.8.0 release notes](release-0.8.0.md) for the release decision and known limits. The [v0.6.2 migration and release checks](release-0.6.2.md) remain for the earlier release.

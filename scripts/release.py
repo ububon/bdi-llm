@@ -10,8 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / 'bdi_llm_protocol.md'
 SPDX = ['<!-- SPDX-FileCopyrightText: 2026 Umberto Bonollo -->',
         '<!-- SPDX-License-Identifier: Apache-2.0 -->']
-VERSION = '0.6.2'
-KIT = '0.2.0'
+VERSION = '0.8.0'
+KIT = '0.3.0'
+LABEL = 'Learning experimental release'
+RESULTS = {'IGNORE', 'REVERSE', 'DEBIT', 'CREDIT'}
 
 
 def require(ok, message):
@@ -44,15 +46,36 @@ def protocol():
     prefix = '`bdi_llm_protocol.md` · Version '
     versions = [s for s in text.splitlines() if s.startswith(prefix)]
     require(len(versions) == 1 and versions[0].startswith(prefix + VERSION + ' · ')
-            and 'Fixed-only' in versions[0], f'expected one Fixed-only v{VERSION} protocol header')
+            and versions[0].endswith(' · ' + LABEL), f'expected one v{VERSION} {LABEL} protocol header')
     for marker in ['*End of protocol v', 'schema=', 'PROTOCOL: bdi_llm_protocol.md v',
                    '· Protocol: `bdi_llm_protocol.md` v', '· `INIT` · Protocol v']:
         values = re.findall(re.escape(marker) + r'(\S+)', text)
         require(values == [VERSION + ('.' if marker.startswith('*End') else '')],
                 f'wrong or missing version for {marker}')
-    require('Fixed is the sole behaviour.' in text and not re.search(
-        r'(?im)^(?:#+ (?:axis E|lessons)|LEARN:|\| M\d\d \|)', text), 'expected Fixed only')
+    learning(text)
     return text.encode('utf-8')
+
+
+def learning(text):
+    """Structure of the opt-in Learning release: Fixed stays the default."""
+    lines = text.splitlines()
+    require([s for s in lines if s.startswith('LEARN:')] ==
+            ['LEARN: Fixed     (Axis E: Fixed · Learning; code e1)'],
+            'expected Fixed as the one template default')
+    require(len([s for s in lines if re.match(r'#+ Axis E\b', s)]) == 1 and len(
+        [s for s in lines if s.startswith('**Fixed') and '*(default)*' in s]) == 1,
+        'expected one Axis E with Fixed as the default')
+    heads = [i for i, s in enumerate(lines) if re.match(r'#+ LESSONS\b', s)]
+    require(len(heads) == 1, 'expected one LESSONS block')
+    block = lines[heads[0] + 1:]
+    block = block[:next((i for i, s in enumerate(block) if s.startswith('#')), len(block))]
+    require(len([s for s in block if s.startswith('| ID | Status / eligibility |')]) == 1,
+            'expected one LESSONS table')
+    rows = [[c.strip() for c in s.split('|')[1:-1]] for s in lines if re.match(r'\| M\d\d \|', s)]
+    require([r[0] for r in rows] == [f'M{i:02d}' for i in range(1, 15)] and all(
+        len(r) == 4 and re.fullmatch(r'`[^`]+`', r[1]) and r[2].strip('`') in RESULTS and r[3]
+        for r in rows) and rows[0][1:3] == ['`fixed`', '`IGNORE`'] and rows[-1][1:3] == ['`*`', '`IGNORE`'],
+        'expected rows M01 to M14 once each and well formed')
 
 
 def deliver(path, data, check):

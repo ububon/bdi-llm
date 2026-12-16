@@ -1,10 +1,10 @@
 <!-- SPDX-FileCopyrightText: 2026 Umberto Bonollo -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- bdi-llm variant: copilot/bdi_llm_ba · variant version 0.2.0 · basis: bdi_llm_protocol.md v0.6.2 -->
+<!-- bdi-llm variant: copilot/bdi_llm_ba · variant version 0.3.0 · basis: bdi_llm_protocol.md v0.8.0 -->
 
 # Business Requirements
 
-`BusinessRequirements.md` · bdi-llm BA 0.2.0 · Australian English
+`BusinessRequirements.md` · bdi-llm BA 0.3.0 · Australian English
 
 The layout of the primary artefact: a Business Requirements document for a software application. It holds high-level requirements, the user stories that deliver them, the business rules that govern them, and the acceptance criteria that prove them. The agent creates and changes it only through artefact steps (`AR-nnn`) in a committed plan under the Engine dispatch gates.
 

@@ -9,6 +9,31 @@ bdi-llm BA, the Copilot variant in `copilot/bdi_llm_ba/`, has its own version nu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0] - 2026-12-18
+
+Learning experimental release. Fixed remains the default and behaves as it did in 0.6.2.
+
+- Add Axis E, whether the loop learns: Fixed (the default) or Learning (opt-in and experimental). A missing setting means Fixed.
+- In Learning, a verified repair can yield one method in the form *when → do → check*. The *when* names the kind of work, never the failure. The method becomes eligible once its result is accepted.
+- Consult eligible lessons at `bdi plan`, after the ordinary outline, in a selection bounded by `lesson_limit` (default 10).
+- Settle each lesson event by decision rows M01 to M14: one credit for a use that survives in an accepted result, reversal on rejection, one debit for evidenced harm, retirement at zero.
+- Carry eligible lessons to a new campaign at `bdi init` by default (`transfer_scope=successor`). `transfer_scope=local` carries nothing. An import arrives unconfirmed at score 2, with its original campaign and evidence IDs.
+- A lesson advises and never authorises. Learning changes no model weights, authority, goals or rules.
+- Add a `LESSONS` block and schema 0.8.0 to the state template. Fixed keeps existing lesson rows inert and intact.
+- The release check requires Fixed as the one template default and well-formed Learning structures. The offline tests cover every vector of the Learning table.
+- Learning's evidence so far is simulated: one worker per condition, one model family, synthetic jobs and no running Claude Code installation. See the [release notes and known limits](docs/release-0.8.0.md).
+
+## [bdi-llm BA 0.3.0] - 2026-12-18
+
+Based on protocol 0.8.0. Fixed by default. Learning is opt-in and experimental, and has not yet been run on a real host.
+
+- Add a Behaviour setting, Fixed or Learning, with a lesson limit of 10 and a `Carry lessons` setting. Core section 19 adapts the protocol's Learning rules and decision rows M01 to M14.
+- Add `bdi init [project name]` to start a new project in the same chat. It carries nothing from an earlier state except lessons, and those only under Learning.
+- A document the user reports without supplying its text is graded as a user statement (G4). With no tools, a reply never implies that anything was searched or opened.
+- An unnamed project shows as `Project: unnamed`. Replies that decline a request or correct a command still end with a `Waiting for:` line.
+- Add a Lessons section, lesson IDs and schema BA 0.3.0 to the state layout. A v0.1.0 or v0.2.0 state migrates once and stays in Fixed.
+- Add hand checks for Learning to the smoke test and a step authority script to the mode checks. The builder rejects a default other than Fixed.
+
 ## [0.6.2] - 2026-12-14
 
 - Support bounded in-scope Auto repairs, equivalent Verify corrections and independent work during a local hold.
@@ -129,6 +154,7 @@ First public release.
 - **Deployment guide** for Claude Code, Git/GitHub and VS Code, plus a boot-kit for moving between sessions, a recovery drill, a Chat-mode prompt for any LLM (Appendix A) and a ten-turn worked example (Appendix B).
 - **The `bdi-llm` skill** (`claude/skills/bdi-llm/`, released as `bdi-llm.skill`). It is compiled from the protocol and carries the full rulebook and the state template. In Claude Code it gives the single slash command `/bdi-llm`.
 
+[0.8.0]: https://github.com/ububon/bdi-llm/releases/tag/v0.8.0
 [0.6.2]: https://github.com/ububon/bdi-llm/releases/tag/v0.6.2
 [0.6.1]: https://github.com/ububon/bdi-llm/releases/tag/v0.6.1
 [0.6.0]: https://github.com/ububon/bdi-llm/releases/tag/v0.6.0

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Umberto Bonollo
 # SPDX-License-Identifier: Apache-2.0
-name: Verify Fixed release
+name: Verify release
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read

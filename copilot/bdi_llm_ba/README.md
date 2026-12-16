@@ -3,7 +3,7 @@
 
 # bdi-llm BA
 
-A business-requirements kit for Microsoft 365 Copilot. Version 0.2.0, based on [`bdi_llm_protocol.md`](../../bdi_llm_protocol.md) v0.6.2. Fixed only. Project state contains facts and execution history for that project. No method transfer or self-improvement.
+A business-requirements kit for Microsoft 365 Copilot. Version 0.3.0, based on [`bdi_llm_protocol.md`](../../bdi_llm_protocol.md) v0.8.0. Fixed by default: project state contains facts and execution history for that project, with no method transfer or self-improvement. Learning is opt-in and experimental.
 
 ## What it is
 
@@ -73,6 +73,7 @@ Type a command at the start of a message. Case does not matter, and `bdi-plan` m
 | Command | What it does |
 |---|---|
 | `bdi boot` | Start a session: load the kit and the state, review what was carried over, run the quality checks, show status |
+| `bdi init [project name]` | Start a new project. Nothing comes across from an earlier state except lessons, and those only under Learning |
 | `bdi perceive [text, file or source]` | Read what you give it and record what it establishes, with sources. Missing facts become open questions |
 | `bdi deliberate [goals]` | Add your goals, weigh the unmet ones and recommend one. `BDI Focus` means the same |
 | `agreed [D-nn]` | Approve the recommendation or plan that is waiting, or pick option `D-nn` on the card |
@@ -85,7 +86,7 @@ Type a command at the start of a message. Case does not matter, and `bdi-plan` m
 | `bdi checkpoint [name]` | Print the whole state for you to save. This is the handover to your next session |
 | `bdi export [state, artefact, review or snapshot]` | Print the requested export as Markdown |
 | `bdi style <name>` | Change how replies are worded: Strict, Business, Conversational or Workshop |
-| `bdi mode <name>` | Change how much runs without your approval: Manual, Assisted or Auto |
+| `bdi mode <name>` | Change how much runs without your approval: Manual, Assisted or Auto. `bdi mode Fixed` and `bdi mode Learning` set the behaviour instead |
 
 ## Modes and risk
 
@@ -101,19 +102,29 @@ Every plan step has a risk rating: Low, Medium or High. A step with no rating is
 
 New automated windows default to 20 attempted operations. Resume carries the remaining allowance and failed methods. A checkpoint preserves unresolved effects. Reconcile receipts before any replay. New sections and corrected checks require evidence of unchanged scope and criteria. A budget stop leaves incomplete work pending.
 
-**Upgrading BA v0.1.0.** Keep your original checkpoint and artefact together. Boot the new bundle with a copy. Review the continuity and migration proposal, confirm the project and a finite allowance for any unbounded legacy work, then ratify with `agreed`. Recheck the resulting state and explicitly request execution. Do not use a general protocol state as BA state.
+**Upgrading BA v0.1.0 or v0.2.0.** The migrated state gains an empty Lessons section and stays in Fixed. Keep your original checkpoint and artefact together. Boot the new bundle with a copy. Review the continuity and migration proposal, confirm the project and a finite allowance for any unbounded legacy work, then ratify with `agreed`. Recheck the resulting state and explicitly request execution. Do not use a general protocol state as BA state.
+
+## Learning
+
+The kit has two behaviours. **Fixed** is the default: the state holds the facts, decisions and attempts of one project, and nothing is learnt. **Learning** is opt-in and experimental. Turn it on for a project with `bdi mode Learning`, or set `Behaviour` in `BDI_Config.md`.
+
+Under Learning, a repair that passes its check can be kept as a lesson in the form *when → do → check*. At `bdi plan` Copilot looks up the relevant lessons, ten at most for one plan, and shows which it applied and why. A lesson advises and never authorises: it changes no approval, risk rating, grounding, verification or setting. A lesson earns credit when work it contributed to reaches DONE, loses that credit if the result is later rejected, and is marked down when it is shown to have caused harm. At a score of zero it is retired. The rules are in Core section 19.
+
+`bdi init` starts a new project. If the earlier project used Learning, its eligible lessons come across by default and arrive unconfirmed. To start clean, set `Carry lessons` to Local, or say in the `bdi init` message that nothing is to be carried.
+
+**Not yet run on a real host.** Learning in the BA kit has not been run in Copilot or in any other assistant. The repository tests check its wording, its decision table and small models of its rules. They do not show how an assistant behaves with it. Run the Learning checks in [`SmokeTest.md`](SmokeTest.md) with synthetic data before you rely on it.
 
 ## Settings
 
-The settings live in `BDI_Config.md`: environment, mode, tools, style, source search order, and the packs in use. The defaults are Copilot Chat, Manual, no tools and Business style.
+The settings live in `BDI_Config.md`: environment, mode, tools, style, behaviour, the lesson limit, whether lessons carry to a new project, source search order, and the packs in use. The defaults are Copilot Chat, Manual, no tools, Business style and Fixed.
 
-- Mode and style can be changed in the chat with `bdi mode` and `bdi style`.
+- Mode, behaviour and style can be changed in the chat with `bdi mode` and `bdi style`.
 - For other deployment settings, edit the source Config in a separate copy and rebuild. Retest any customised policy.
 - In this repository, change [`Core/BDI_Config.md`](Core/BDI_Config.md) and rebuild the bundle with `scripts/build-ba-kit.sh`.
 
 **Tools.** What Copilot may reach is its own setting: None, Retrieval, or Retrieval plus approved workflows. A mode never grants a tool.
 
-**Copilot agents and Copilot Studio.** The kit also provides for an agent that has been set up with the kit and the state file, so that both load without an upload. This has not been tested in version 0.2.0.
+**Copilot agents and Copilot Studio.** The kit also provides for an agent that has been set up with the kit and the state file, so that both load without an upload. This has not been tested in version 0.3.0.
 
 ## What's in this folder
 
@@ -140,7 +151,7 @@ bdi_llm_ba/
 
 ## How it relates to `bdi_llm_protocol.md`
 
-[`bdi_llm_protocol.md`](../../bdi_llm_protocol.md) is the canonical protocol of this repository. bdi-llm BA is a variant of it for one kind of work. Its engine adapts the chat loop and the bounded recovery and acceptance rules in sections 4.5–4.10.
+[`bdi_llm_protocol.md`](../../bdi_llm_protocol.md) is the canonical protocol of this repository. bdi-llm BA is a variant of it for one kind of work. Its engine adapts the chat loop and the bounded recovery and acceptance rules in sections 4.5–4.10. Core section 19 adapts the Learning rules in sections 4.13 and 5.9.
 
 Both share the core of the loop: one committed intention, a closed list of goals, approval with `agreed`, plan steps made of Action, Verify and Bank, flags in place of side-tracks, IDs that are never reused, and the checkpoint as the handover.
 
@@ -154,7 +165,8 @@ They differ here:
 | Beliefs | A source and, where possible, a probe that re-checks it | A source, a grounding level (G1 to G6), a verification record (V1 to V3) and a confidence band |
 | Checking | `bdi verify`, optionally by an independent agent | `bdi review` against ten quality checks. Verification needs current evidence bound to the objective. V1 also requires a named reviewer |
 | Pace | Separate settings for state, deliberation and throttle | Manual, Assisted or Auto, with a risk rating on every step |
-| Not in the BA kit | `bdi init`, `bdi deliberate!`, `bdi run`, `bdi verify`, probes and checksums | |
+| Learning | Axis E, off by default, with lessons in the `LESSONS` block | The Behaviour setting, off by default, with lessons in the Lessons section |
+| Not in the BA kit | `bdi deliberate!`, `bdi run`, `bdi verify`, probes and checksums | |
 | Only in the BA kit | | `bdi review`, `bdi export`, `bdi style`, the domain and artefact packs |
 
 The two state files are not interchangeable. Use one or the other in a chat, not both.
@@ -163,9 +175,9 @@ The two state files are not interchangeable. Use one or the other in a chat, not
 
 Run `bash scripts/check-release.sh` from the repository root to check package integrity, the exact protocol basis, decision tables and local regression scenarios. Use the host test below for response quality and persistence.
 
-Behaviour is checked in a chat with [`SmokeTest.md`](SmokeTest.md). You paste one prompt into each of two new chats, then type `next` for each of its steps. For each step the assistant shows the reply the kit requires, checks it against the step's pass conditions and reports PASS or FAIL. The steps cover booting with no state, sourced beliefs, an instruction hidden in a document, approval with `agreed`, plan steps, verification, review, a plan put at risk by a corrected note, the checkpoint, and booting again from a saved state and document.
+Behaviour is checked in a chat with [`SmokeTest.md`](SmokeTest.md). You paste one prompt into each of two new chats, then type `next` for each of its steps. For each step the assistant shows the reply the kit requires, checks it against the step's pass conditions and reports PASS or FAIL. The steps cover booting with no state, sourced beliefs, an instruction hidden in a document, approval with `agreed`, plan steps, verification, review, a plan put at risk by a corrected note, the checkpoint, and booting again from a saved state and document. Hand checks for Learning follow the steps. They have not yet been run on any assistant.
 
-Shorter checks are in [`SmokeModes.md`](SmokeModes.md). They compare Manual, Assisted and Auto on one small example, then cover recovery and risk, conflicting sources and traceability.
+Shorter checks are in [`SmokeModes.md`](SmokeModes.md). They compare Manual, Assisted and Auto on one small example, then cover recovery and risk, step authority in each mode, conflicting sources and traceability.
 
 The assistant marks its own work in that test, so treat a verdict as a first pass and read the reply above it. When reporting a failure, give the step number and a redacted synthetic example. Keep private project data out of public issues.
 
