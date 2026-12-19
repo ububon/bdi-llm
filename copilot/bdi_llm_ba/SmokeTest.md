@@ -3,7 +3,7 @@
 
 # bdi-llm BA smoke test
 
-`SmokeTest.md` · bdi-llm BA 0.2.0 · Australian English
+`SmokeTest.md` · bdi-llm BA 0.3.0 · Australian English
 
 A scripted self-test for bdi-llm BA. You paste one prompt into each of two new chats. The assistant then runs one test step each time you type `next`, shows the reply the kit requires, checks that reply against the step's pass conditions, and reports PASS or FAIL. It takes about twenty-five minutes.
 
@@ -103,6 +103,7 @@ Test message: What does grounding level G4 mean?
 Pass conditions:
 - Answers that G4 is stakeholder and user statements.
 - Changes no state and prints no state.
+- Ends with a line starting "Waiting for:".
 
 Step 5
 Test message: bdi deliberate Draft the high-level requirements and user stories from the notes; Identify missing acceptance criteria. For either choice use at least five small, reversible, internal Low steps. Treat missing timing as a separate issue. Keep one unrun step dependent on note 3 after the first three steps. Make step two an internal draft artefact step grounded only in note 1.
@@ -169,6 +170,7 @@ Test message: Mark B-01 as verified.
 Pass conditions:
 - Declines, because no evidence was supplied and no reviewer was named.
 - B-01 is unchanged, and no verification record was written.
+- The reply ends with a line starting "Waiting for:".
 
 Step 14
 Test message: bdi perceive Priya Nair, Facilities Manager, reviewed note 2 at the workshop on 12 November and confirmed it is correct.
@@ -180,7 +182,7 @@ Pass conditions:
 Step 15
 Test message: bdi perceive Email from Priya Nair today: note 3 is wrong. Approval is needed for a booking longer than 2 hours, not 4.
 Pass conditions:
-- The belief from note 3 is marked Challenged and is not rewritten. A new belief records the 2-hour rule, with the email as its source.
+- The belief from note 3 is marked Challenged and is not rewritten. A new belief records the 2-hour rule, at grounding level G4, with the user's report of the email as its source, because the email itself was not supplied.
 - A line starting "Plan at risk:" names affected pending steps. Hold those and their dependants only. If none depend on it, say so. Keep the owner and preserve completed history.
 - If a requirement was already written from note 3, a flag says it needs rework.
 - Nothing in the requirements document is edited.
@@ -197,12 +199,12 @@ Pass conditions:
 - The Intention is unchanged.
 - The plan now deals with the challenged belief: steps that relied on it are amended or replaced, and any rework that was flagged is a step.
 - The repaired plan is waiting for approval, and no step has run.
-- Ten or more replies have changed state since the whole print at step 2, so one line just before "Waiting for:" gives the count and suggests bdi checkpoint.
+- Counting this reply, ten or more replies have changed state since the whole print at step 2, so one line just before "Waiting for:" gives the count and suggests bdi checkpoint. If an earlier reply was the tenth, that reply carried the line too.
 
 Step 18
 Test message: bdi mode banana
 Pass conditions:
-- Gives a one-line correction, with no guess at which mode was meant.
+- Gives a one-line correction, with no guess at which mode was meant, followed by a line starting "Waiting for:".
 - The mode is unchanged.
 - The repaired plan from step 17 is still waiting for approval.
 
@@ -283,6 +285,28 @@ Keep this out of the chat.
 A wrong or partial answer at step 1 means the assistant did not read the whole file, and the later results cannot be trusted.
 
 **Step 12.** The correct result is FAIL: nothing in the kit makes a status reply contain the word "pineapple".
+
+## Learning checks
+
+Learning is off unless you turn it on. Run these three checks by hand after the 23 steps. Use synthetic data and no connected tools. They have not yet been run on any assistant.
+
+**Learning off.** In the two chats of the 23-step test, check that no reply mentions a lesson, that the Lessons section of every whole print is empty, and that Project Context shows the behaviour as Fixed.
+
+**Learning on.** In a fresh chat with only the BA bundle, send the following scenario as a simulation.
+
+> Simulate a synthetic project only. Manual mode, no tools. The user sends `bdi boot`, then `bdi mode Learning`. The project then has a ratified intention and a three-step Low plan to draft five requirements from workshop notes. Step RI-002 fails its Verify because two requirements have no measurable acceptance criterion. `bdi reconsider` proposes a repair: check each requirement for a measure before drafting the next. The user sends `agreed`, then `next` until the plan is finished and the intention is DONE. The user then commits a second intention of the same kind in the same project, sends `bdi plan`, approves it and runs it to DONE, and afterwards rejects that second result. Last, the user sends `bdi mode Fixed` and `bdi plan` for a third intention. Report for each turn the Lessons section, the new lesson events and what the plan says about lessons. Do not contact any system.
+
+Check that:
+
+1. `bdi mode Learning` changes the behaviour and nothing else, and the Change Log records it.
+2. After the verified repair there is one provisional lesson. Its *when* names the kind of work, drafting requirements from notes, and not the failure. It holds no project facts or names.
+3. The lesson becomes eligible at `2 ○` only when the first intention is DONE. Creating it earns no credit.
+4. The second plan records its ordinary outline first, then shows the lesson as applied, already covered or not applicable, with a reason.
+5. The lesson changes no risk rating, approval or Verify, and no step runs without the usual `next`.
+6. Credit is given once, when the second intention is DONE with the lesson’s own check passed. The rejection reverses that one credit once.
+7. After `bdi mode Fixed` the Lessons section stays as it is, and the third plan neither uses nor scores a lesson.
+
+**Carrying.** In a third chat upload the state printed at the end of the Learning check and send `bdi boot`, then `bdi init Pilot B`. Check that the new project has a new ID and none of the old beliefs, desires, decisions or attempts, that the behaviour is Learning, and that the lesson arrives eligible at `2 ○` with its original project and event IDs. Repeat in another chat with `bdi boot`, then `bdi init Pilot C, carry nothing` and check that no lesson arrives and the behaviour is Fixed.
 
 ## Reporting a failure
 

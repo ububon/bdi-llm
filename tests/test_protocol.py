@@ -99,7 +99,7 @@ class Cases(unittest.TestCase):
             p.write_bytes((BASE/'bdi_llm_protocol.md').read_bytes())
             h=digest(p)
             for changed in (False,True):
-                if changed: p.write_bytes(p.read_bytes().replace(b'Version 0.6.2',b'Version 0.6.3',1))
+                if changed: p.write_bytes(p.read_bytes().replace(b'Version 0.8.0',b'Version 0.8.1',1))
                 identity=['same_revision'] if h==digest(p) else []
                 self.assertEqual(decide('G','passed','verified','fresh_pass',*identity),
                                  'PENDING' if changed else 'ACCEPT')
@@ -207,7 +207,7 @@ class Cases(unittest.TestCase):
             if columns is not None:
                 self.assertEqual(columns,current,'Markdown table line '+str(number))
             columns=current
-        self.assertIn('Version 0.6.2',DOC[:300])
+        self.assertIn('Version 0.8.0',DOC[:300])
         self.assertTrue(DOC.rstrip().endswith('never leads it.*'))
         self.assertEqual(DOC.count('```')%2,0)
         self.assertNotIn('A second failed Verify on the same step halts',DOC)

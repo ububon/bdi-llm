@@ -1,10 +1,10 @@
 <!-- SPDX-FileCopyrightText: 2026 Umberto Bonollo -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- bdi-llm variant: copilot/bdi_llm_ba · variant version 0.2.0 · basis: bdi_llm_protocol.md v0.6.2 -->
+<!-- bdi-llm variant: copilot/bdi_llm_ba · variant version 0.3.0 · basis: bdi_llm_protocol.md v0.8.0 -->
 
 # Requirements Analysis Domain Pack
 
-`RequirementsAnalysis.md` · bdi-llm BA 0.2.0 · Australian English
+`RequirementsAnalysis.md` · bdi-llm BA 0.3.0 · Australian English
 
 ## Purpose
 

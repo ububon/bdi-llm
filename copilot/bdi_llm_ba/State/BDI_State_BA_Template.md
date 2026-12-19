@@ -1,10 +1,10 @@
 <!-- SPDX-FileCopyrightText: 2026 Umberto Bonollo -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- bdi-llm variant: copilot/bdi_llm_ba · variant version 0.2.0 · basis: bdi_llm_protocol.md v0.6.2 -->
+<!-- bdi-llm variant: copilot/bdi_llm_ba · variant version 0.3.0 · basis: bdi_llm_protocol.md v0.8.0 -->
 
 # BDI State
 
-`BDI_State_BA.md` · bdi-llm BA 0.2.0 · Last updated: <YYYY-MM-DD>
+`BDI_State_BA.md` · bdi-llm BA 0.3.0 · Last updated: <YYYY-MM-DD>
 
 > **Template note.** This is the blank layout, shipped as `BDI_State_BA_Template.md`. It holds no project state. If a `BDI_State_BA.md` is also loaded, that file is the state and this one only shows the headings and entry formats. Remove this note from a live state file.
 
@@ -12,7 +12,8 @@
 
 - Project: <name>
 - Project ID and state revision: —
-- Schema: BA 0.2.0 · basis v0.6.2 · Fixed only
+- Schema: BA 0.3.0 · basis v0.8.0
+- Behaviour: Fixed *(Fixed or Learning)* · Lesson limit: 10 · Carry lessons: Successor
 - State origin, migration status and original reference: —
 - Continuity proposal, suspended proposal and release conditions: —
 - Authorised scope, tools, deadlines and approval references: —
@@ -151,6 +152,19 @@
 
 *No open flags.*
 
+## Lessons
+
+*Used only in Learning (Core section 19). Fixed leaves this section as it is. One row per lesson, keyed by its origin project and events. Status is provisional, eligible, quarantined or retired. Keep project facts, names and secrets out.*
+
+| ID | Status | Score and live uses | Origin project and events | Carry | When → Do → Check |
+|---|---|---|---|---|---|
+
+*No lessons.*
+
+Lesson events: *one line per event, never rewritten, with its event ID, the lesson, the use it belongs to, the table row applied and the evidence.*
+
+*No lesson events.*
+
 ## Change Log
 
 *One numbered line per state-changing reply with command, date, changes, assent where applicable and linked attempt IDs. Record each full checkpoint name and boundary.*
@@ -171,6 +185,8 @@ An ID is never reused, even after its entry is retired or superseded. A new entr
 | Decision | DEC-01, DEC-02, … |
 | Open question | OQ-01, OQ-02, … |
 | Flag | F-01, F-02, … |
+| Lesson | LS-01, LS-02, … |
+| Lesson event | LE-001, LE-002, … |
 | Change Log line | L-01, L-02, … |
 
 Requirements, user stories, business rules and acceptance criteria take their IDs from the artefact pack.

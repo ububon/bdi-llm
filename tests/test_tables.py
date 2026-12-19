@@ -97,6 +97,25 @@ spec.update({
 })
 
 
+def learning(fixed, rejection, harm, retired, creation, duplicate, removed, superseded, redundant,
+             quarantined, debited, wrong_context, eligible, accepted, survived, executed, checked):
+    if fixed:
+        return 'IGNORE'
+    if rejection:
+        return 'REVERSE'
+    if harm:
+        return 'DEBIT'
+    if any((retired, creation, duplicate, removed, superseded, redundant, quarantined, debited,
+            wrong_context)):
+        return 'IGNORE'
+    return 'CREDIT' if eligible and accepted and survived and executed and checked else 'IGNORE'
+
+
+spec['M'] = (learning, bitfields(
+    'fixed rejection harm retired creation duplicate removed superseded redundant quarantined '
+    'debited wrong_context eligible accepted survived executed checked'))
+
+
 def evaluate(group, **facts):
     fields = spec[group][1]
     if set(facts) - set(fields):
@@ -129,9 +148,29 @@ class Decisions(unittest.TestCase):
         self.assertNotEqual(run(sum(1 << fields.index(s) for s in ['unknown', 'auto', 'lookup']))[0],
                             'RECONCILE')
 
+    def exhaust_learning(self, text):
+        expected, fields = spec['M']
+        self.assertEqual(len(table(text, 'M')), 14)
+        run = compile_rules(text, 'M', fields)
+        seen = set()
+        for mask in range(1 << len(fields)):
+            actual, key = run(mask)
+            seen.add(key)
+            bits = [bool(mask & (1 << n)) for n in range(len(fields))]
+            self.assertEqual(actual, expected(*bits), (key, bits))
+        self.assertEqual(len(seen), 14)
+        print(f'M {1 << len(fields):,} vectors, all 14 rows reached, zero mismatches')
+
+    def test_learning_vectors(self):
+        self.exhaust_learning(DOC)
+
+    def test_learning_vectors_ba(self):
+        self.assertEqual(table(BA, 'M'), table(DOC, 'M'))
+        self.exhaust_learning(BA)
+
     def test_fixed_and_structure(self):
         for text in (DOC, BA):
-            self.assertNotRegex(text, r'(?im)^(?:#+ (?:axis E|lessons)|LEARN:|\| M\d\d \|)')
+            self.assertEqual(len(re.findall(r'^\| M\d\d \|', text, re.M)), 14)
             self.assertEqual(text.count('```') % 2, 0)
             cols = None
             for i, line in enumerate(text.splitlines(), 1):
@@ -142,8 +181,19 @@ class Decisions(unittest.TestCase):
                 self.assertEqual(width, cols or width, (i, line))
                 cols = width
         self.assertEqual(set(re.findall(r'^### 4\.(\d+) ', DOC, re.M)), set(map(str, range(1, 14))))
-        self.assertIn('Fixed is the sole behaviour.', DOC)
-        self.assertIn('Fixed only', BA)
+        self.assertEqual(re.findall(r'^LEARN:.*$', DOC, re.M),
+                         ['LEARN: Fixed     (Axis E: Fixed · Learning; code e1)'])
+        self.assertIn('Missing LEARN means Fixed', DOC)
+        self.assertIn('**Fixed — nothing is learnt** *(default)*', DOC)
+        self.assertNotIn('Fixed is the sole behaviour.', DOC)
+        for pattern in (r'^### Axis E\b', r'^## LESSONS$'):
+            self.assertEqual(len(re.findall(pattern, DOC, re.M)), 1, pattern)
+        self.assertNotIn('Fixed only', BA)
+        self.assertIn('Fixed by default', BA)
+        self.assertIn('- Behaviour: Fixed *(Fixed or Learning. Learning is opt-in and experimental)*', BA)
+        self.assertIn('An unknown or missing behaviour setting is Fixed. Never infer Learning.', BA)
+        for pattern in (r'^#+ 19\. Learning$', r'^#+ Lessons$'):
+            self.assertEqual(len(re.findall(pattern, BA, re.M)), 1, pattern)
         self.assertIn('never substitutes a different step', BA)
         self.assertIn('No blind retry', BA)
         self.assertIn('matching current Verified record', BA)

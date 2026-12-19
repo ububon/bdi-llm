@@ -7,9 +7,9 @@ There are three ways to run the BDI loop with Claude. All three use the same mac
 
 ## Check your install
 
-Use the generated local folder `claude/skills/bdi-llm/` or its archive `dist/bdi-llm.skill`. Run `bash scripts/check-release.sh` at the repository root before testing. The launcher and complete reference must travel together. Check the installed version is **0.6.2** and the reference matches the local protocol.
+Use the generated local folder `claude/skills/bdi-llm/` or its archive `dist/bdi-llm.skill`. Run `bash scripts/check-release.sh` at the repository root before testing. The launcher and complete reference must travel together. Check the installed version is **0.8.0** and the reference matches the local protocol.
 
-A live campaign starts on explicit request. A state file alone does not activate the launcher. New campaigns default to File, Propose and Manual. Use `bdi mode auto batch` followed by a valid bounded `bdi run 3` on an authorised plan to test unattended recovery in a disposable workspace. Checkpointing records state. Commits, tags and pushes each need explicit authority. See the [host checks](../docs/release-0.6.2.md).
+A live campaign starts on explicit request. A state file alone does not activate the launcher. New campaigns default to File, Propose, Manual and Fixed. Learning is opt-in and experimental: `bdi mode learning` turns it on and `bdi mode fixed` turns it off. Its evidence so far is simulated and it has not been tested in a running Claude Code installation. Use `bdi mode auto batch` followed by a valid bounded `bdi run 3` on an authorised plan to test unattended recovery in a disposable workspace. Checkpointing records state. Commits, tags and pushes each need explicit authority. See the [host checks and known limits](../docs/release-0.8.0.md).
 
 ## 1. Claude Code
 

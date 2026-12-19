@@ -1,10 +1,10 @@
 <!-- SPDX-FileCopyrightText: 2026 Umberto Bonollo -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- bdi-llm variant: copilot/bdi_llm_ba · variant version 0.2.0 · basis: bdi_llm_protocol.md v0.6.2 -->
+<!-- bdi-llm variant: copilot/bdi_llm_ba · variant version 0.3.0 · basis: bdi_llm_protocol.md v0.8.0 -->
 
 # BDI Configuration
 
-`BDI_Config.md` · bdi-llm BA 0.2.0 · Australian English
+`BDI_Config.md` · bdi-llm BA 0.3.0 · Australian English
 
 The settings for one deployment. `BDI_Core.md` defines what each setting means.
 
@@ -14,8 +14,10 @@ The settings for one deployment. `BDI_Core.md` defines what each setting means.
 - Mode: Manual *(Manual, Assisted or Auto)*
 - Tools: None *(None, Retrieval, or Retrieval plus approved workflows)*
 - Style: Business *(Strict, Business, Conversational or Workshop)*
-- Behaviour: Fixed only
-- New run allowance: 20 attempted operations. Preserve smaller outstanding limits.
+- Behaviour: Fixed *(Fixed or Learning. Learning is opt-in and experimental)*
+- Lesson limit: 10 *(the most lessons consulted for one plan. Learning only)*
+- Carry lessons: Successor *(Successor or Local. Learning only)*
+- New run allowance: 20 attempts in Assisted and Auto, one in Manual. Preserve smaller outstanding limits.
 - Verification and permission gates survive recovery and mode changes.
 
 ## State

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Umberto Bonollo
 # SPDX-License-Identifier: Apache-2.0
-"""Sixty named BA fixtures. The adapter supplies classified facts, not a Copilot runtime."""
+"""Sixty-five named BA fixtures. The adapter supplies classified facts, not a Copilot runtime."""
 from collections import Counter
 from copy import deepcopy
 import json
@@ -39,6 +39,30 @@ def final(**changes):
     facts = dict(current=True, passed=True)
     facts.update(changes)
     return evaluate('F', **facts)
+
+
+def cited(kind, supplied=True):
+    # A document the user only reports or describes is a user statement until its text is supplied.
+    return {'attached': 'G1', 'enterprise': 'G2', 'artefact': 'G3'}[kind] if supplied else 'G4'
+
+
+def behaviour(setting):
+    # An unknown or missing behaviour setting is Fixed. Learning is never inferred.
+    return 'Learning' if setting == 'Learning' else 'Fixed'
+
+
+def consult(relevant, limit=10):
+    # One plan consults at most the lesson limit. The rest are counted as left out.
+    return relevant[:limit], max(len(relevant) - limit, 0)
+
+
+def start(config='Successor', earlier=None, declined=False, chosen=None, deployment='Fixed'):
+    """Model `bdi init` under Core section 19: the new project's behaviour and the lessons it carries."""
+    carry = (config == 'Successor' and not declined and earlier is not None
+             and earlier['behaviour'] == 'Learning')
+    lessons = [dict(lesson, confirmed=False, score=2) for lesson in earlier['lessons']
+               if lesson['status'] == 'eligible' and lesson['carry'] == 'Successor'] if carry else []
+    return 'Learning' if carry or 'Learning' in (chosen, deployment) else 'Fixed', lessons
 
 
 class Auto(unittest.TestCase):
@@ -164,6 +188,12 @@ class Grounding(unittest.TestCase):
     def test_G10_blocking_question(self):
         self.assertEqual(band('G4', blocking=True), 'LOW')
 
+    def test_G11_reported_document_is_user_statement(self):
+        self.assertIn('never the document, until the text itself is supplied', BA)
+        for supplied, channel in [(True, 'G1'), (False, 'G4')]:
+            self.assertEqual(cited('attached', supplied), channel)
+        self.assertEqual(band(cited('enterprise', False), method='V2', evidence=''), 'MEDIUM')
+
 
 def reconcile(inventory, rows, exceptions=()):
     """Fixture for one scoped chain per requirement. Production allows multiple chains."""
@@ -250,7 +280,7 @@ class Continuity(unittest.TestCase):
     def test_S03_unknown_fields_preserved_in_proposal(self):
         self.assertIn('unknown fields', BA)
         proposal = deepcopy(self.state)
-        proposal['schema'] = '0.2.0'
+        proposal['schema'] = '0.3.0'
         self.assertNotIn('schema', self.old)
         self.assertEqual(proposal['extra'], self.old['extra'])
 
@@ -287,7 +317,7 @@ class Compatibility(unittest.TestCase):
             self.assertIn(literal, BA)
 
     def test_K02_commands(self):
-        for macro in 'boot perceive deliberate plan step review reconsider park status checkpoint export style mode'.split():
+        for macro in 'boot init perceive deliberate plan step review reconsider park status checkpoint export style mode'.split():
             self.assertIn('bdi ' + macro, BA)
         self.assertIn('BDI Focus', BA)
 
@@ -329,3 +359,52 @@ class Compatibility(unittest.TestCase):
         self.assertEqual(list(map(int, re.findall(r'^Step (\d+)$', smoke, re.M))), list(range(1, 24)))
         self.assertIn('pineapple', smoke)
         self.assertNotIn('pineapple', BA)
+
+
+class Learning(unittest.TestCase):
+    """Opt-in Learning in the kit: text contracts beside small models of Core section 19."""
+    EARLIER = dict(behaviour='Learning', lessons=[
+        dict(id='LS-01', status='eligible', carry='Successor', confirmed=True, score=4),
+        dict(id='LS-02', status='eligible', carry='Local', confirmed=True, score=3),
+        dict(id='LS-03', status='retired', carry='Successor', confirmed=True, score=0),
+        dict(id='LS-04', status='provisional', carry='Successor', confirmed=False, score=2)])
+
+    def test_L01_fixed_is_the_default(self):
+        for literal in ['- Behaviour: Fixed *(Fixed or Learning. Learning is opt-in and experimental)*',
+                        'An unknown or missing behaviour setting is Fixed. Never infer Learning.',
+                        'In Fixed, never create, import, apply or score a lesson.']:
+            self.assertIn(literal, BA)
+        for setting in (None, '', 'Lerning', 'Auto'):
+            self.assertEqual(behaviour(setting), 'Fixed')
+        earned = dict(eligible=True, accepted=True, survived=True, executed=True, checked=True)
+        self.assertEqual(evaluate('M', fixed=behaviour(None) == 'Fixed', **earned), 'IGNORE')
+        self.assertEqual(evaluate('M', fixed=behaviour('Learning') == 'Fixed', **earned), 'CREDIT')
+        self.assertEqual(start(), ('Fixed', []))
+
+    def test_L02_lesson_limit_of_ten(self):
+        self.assertIn('- Lesson limit: 10 *(the most lessons consulted for one plan. Learning only)*', BA)
+        self.assertIn('Bound the working set by the lesson limit in `BDI_Config.md` (default ten)', BA)
+        self.assertIn('Record how many were left out', BA)
+        relevant = [f'LS-{i:02d}' for i in range(1, 13)]
+        self.assertEqual(consult(relevant), (relevant[:10], 2))
+        self.assertEqual(consult(relevant[:3]), (relevant[:3], 0))
+        self.assertEqual(consult(relevant, limit=4)[1], 8)
+
+    def test_L03_carried_lessons_arrive_unconfirmed(self):
+        for literal in ['is imported under the rules below and so arrives unconfirmed',
+                        'Reset local confirmation', 'start eligible imports at score 2']:
+            self.assertIn(literal, BA)
+        mode, lessons = start(earlier=self.EARLIER)
+        self.assertEqual(mode, 'Learning')
+        self.assertEqual([(x['id'], x['confirmed'], x['score']) for x in lessons], [('LS-01', False, 2)])
+        self.assertTrue(self.EARLIER['lessons'][0]['confirmed'])
+        self.assertEqual(start(earlier=dict(self.EARLIER, behaviour='Fixed')), ('Fixed', []))
+
+    def test_L04_carry_can_be_switched_off(self):
+        for literal in ['- Carry lessons: Successor *(Successor or Local. Learning only)*',
+                        'Under Local nothing is carried.',
+                        'lessons are not to be carried is obeyed, whatever the setting']:
+            self.assertIn(literal, BA)
+        self.assertEqual(start(config='Local', earlier=self.EARLIER), ('Fixed', []))
+        self.assertEqual(start(earlier=self.EARLIER, declined=True), ('Fixed', []))
+        self.assertEqual(start(config='Local', earlier=self.EARLIER, chosen='Learning'), ('Learning', []))
