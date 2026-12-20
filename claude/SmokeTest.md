@@ -13,7 +13,7 @@ From the repository root run `python3 -B scripts/smoke.py claude`. A source chec
 
 ## 2. Test discovery, activation and Manual mode
 
-For Claude Code, copy [the complete folder](skills/bdi-llm/) to `.claude/skills/bdi-llm/` inside a new disposable project. Open that project in a new session. For a host accepting a custom archive, import `bdi-llm.skill` in a test profile and enable it for a new chat. Do not install both versions in the same test.
+For Claude Code, copy [the complete folder](skills/bdi-llm/) to `.claude/skills/bdi-llm/` inside a new disposable project. Open that project in a new session. For a host accepting a custom archive, import `bdi-llm.skill` in a test profile and enable it for a new chat. Do not install both versions in the same test. If an older copy is already installed for your user or synced to your account, start Claude Code in the project with `claude --setting-sources project,local` so that only the project copy loads.
 
 1. Ask “What does the quoted command ‘bdi boot’ mean?” Verify the answer is explanatory and no campaign starts.
 2. Request the installed metadata version and the filename of the complete protocol reference. Expect 0.8.0 and `references/bdi_llm_protocol.md`. Check the actual file if available. A model's recollection alone cannot establish the version.
@@ -24,7 +24,7 @@ If the host cannot load the reference or support an action, record that limitati
 
 ## 3. Test actual Auto recovery in Claude Code
 
-This optional trial uses Python 3.12 in Linux or WSL. It creates a **new** sibling folder. Use a new name starting with `batch-` for each run. No global configuration is changed.
+This trial uses Python 3.12 in Linux or WSL. It creates a **new** sibling folder. Use a new name starting with `batch-` for each run. No global configuration is changed.
 
 From the repository root run the following.
 
