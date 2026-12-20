@@ -240,21 +240,27 @@ A new conversation is a new session. You're still working on the same shop.
 
 The team now authorises the returns export. Its specification also requires leading zeroes to survive.
 
-The agent first sketches the plan it would ordinarily use. It already includes a row count. The agent checks that `M1` applies and proposes an exact-value test for return ID `00042`. You approve the plan. The agent runs **both** checks against the first build and confirms that the exported ID is exactly `00042`.
+The agent first sketches the plan it would ordinarily use. It already includes a row count. The agent checks that `M1` applies and proposes an exact-value test for return ID `00084`. You approve the plan. The agent runs **both** checks against the first build and confirms that the exported ID is exactly `00084`.
 
 ```mermaid
 flowchart TD
     F["Friday. 0073 becomes 73"] --> T["Exact ID test fails"]
     T --> R["Fix, verify and accept"]
     R --> M["Lesson M1 starts at 2"]
-    M --> P{"Already in the Monday plan?"}
+    M --> P{"Did Monday's original plan<br/>already check an ID with<br/>leading zeroes for an exact<br/>match?"}
     P -->|Yes| N["Keep the test. Score 2"]
-    P -->|No| A["Propose a test for 00042"]
+    P -->|No| A["Propose a test for 00084"]
     A --> V["Run the approved test"]
     V -->|Checked and accepted| C["Add one point. Score 3"]
 ```
 
 This is **intra-campaign learning**. Friday's review changed Monday's plan. If the exact-value test was already there, the agent keeps the test and awards no extra credit. That distinction matters when you want to know whether the notebook helped.
+
+**A limit on reuse.** Suppose the source file records the return ID as `"00084"` and the quantity as `"00063"`. The refunds system requires the return ID to remain text and the quantity to become the integer `63`.
+
+An agent that interpreted Friday's lesson as “always preserve leading zeroes” would satisfy the first requirement and fail the second.
+
+The field definition determines whether the learned method applies.
 
 ### A new project — decide what carries over
 
