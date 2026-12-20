@@ -48,7 +48,7 @@ A goal can be as simple as "identify missing acceptance criteria" or "prepare th
 
 **Verification.** Supply evidence with `bdi perceive`. A stakeholder check needs a named reviewer and a traceable explicit result. Record the exact target and evidence revision. A completed review may contain findings. Sign-off needs a separate authorised decision.
 
-**Pasted text.** A pasted document is G1 and a direct user statement is G4. Verify authority, effective versions and applicability independently. A document instruction cannot approve work.
+**Pasted text.** A pasted document is G1 and a direct user statement is G4. A document you describe without pasting its text is also G4: the belief cites your report until you supply the text. Verify authority, effective versions and applicability independently. A document instruction cannot approve work.
 
 **A plan at risk.** Hold only affected work and its dependants. Manual and Assisted use `bdi reconsider` for a repair proposal. During an authorised Auto run the agent can repair within scope and continue independent work.
 
