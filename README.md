@@ -356,6 +356,12 @@ The model's neural network weights stay unchanged. Think of the tech lead's code
 
 **How would you know it's helping?** Compare first attempts on similar new tasks in Fixed and Learning modes, with the same requirements and limits. Look for fewer repeated mistakes without any loss of correctness, scope control or approval safeguards. A higher lesson score alone can't establish that improvement.
 
+### Further reading
+
+[Self-Improving BDI LLM Agents](https://www.academia.edu/184512975/Self_Improving_BDI_LLM_Agents) — Umberto Bonollo (2026). Discussion paper, Version 1.0.
+
+How can an agent learn from experience while keeping its commitments? This paper examines the design behind bdi-llm v0.8.0, distinguishes self-improvement from recursive self-improvement and proposes seven checks for evaluating Learning.
+
 ---
 
 ## Conclusions
@@ -435,6 +441,7 @@ The protocol is the source of truth. Edit its Markdown and the launcher template
 - Wang, G. et al. (2023). [Voyager: An Open-Ended Embodied Agent with Large Language Models](https://arxiv.org/abs/2305.16291). arXiv:2305.16291.
 - Wang, Z. Z., Mao, J., Fried, D. & Neubig, G. (2025). [Agent Workflow Memory](https://arxiv.org/abs/2409.07429). *ICML 2025*.
 - Zhang, Q. et al. (2026). [Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models](https://arxiv.org/abs/2510.04618). *ICLR 2026*.
+- Bonollo, U. (2026). [Self-Improving BDI LLM Agents](https://www.academia.edu/184512975/Self_Improving_BDI_LLM_Agents). Discussion paper, Version 1.0.
 
 ## About the author
 
